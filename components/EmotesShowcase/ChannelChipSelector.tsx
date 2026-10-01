@@ -14,6 +14,7 @@ interface ChannelChipSelectorProps {
   channels: ChannelOption[];
   activeKeys: string[];
   onToggleChannel: (key: string) => void;
+  onWarmChannel?: (key: string) => void;
   chipSearchQuery: string;
   onChipSearchQueryChange: (query: string) => void;
   ready: boolean;
@@ -25,6 +26,7 @@ export default function ChannelChipSelector({
   channels,
   activeKeys,
   onToggleChannel,
+  onWarmChannel,
   chipSearchQuery,
   onChipSearchQueryChange,
   ready,
@@ -106,6 +108,9 @@ export default function ChannelChipSelector({
                 key={channel.key}
                 type="button"
                 data-channel-key={channel.key}
+                // Start downloading the channel's sheets on intent, before the click.
+                onPointerEnter={() => onWarmChannel?.(channel.key)}
+                onFocus={() => onWarmChannel?.(channel.key)}
                 onClick={() => {
                   if (consumeDidDrag()) return;
                   onToggleChannel(channel.key);

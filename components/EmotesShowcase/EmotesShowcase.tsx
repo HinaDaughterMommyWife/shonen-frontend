@@ -15,6 +15,7 @@ import EmoteHistorySection from './EmoteHistorySection';
 import { useEmoteHistory } from './useEmoteHistory';
 import { DEFAULT_ACTIVE_CHANNEL_KEYS } from '@/common/emoteChannelOrder';
 import { cn } from '@/lib/utils';
+import { warmEmoteSheet } from '@/lib/emoteSpriteCache';
 
 interface EmotesShowcaseProps {
     emotesData: Record<string, EmoteData> | null;
@@ -166,6 +167,16 @@ export default function EmotesShowcase({ emotesData }: EmotesShowcaseProps) {
         setActiveChannelKeys(prev => (prev.includes(key) ? prev.filter(k => k !== key) : [...prev, key]));
     }, []);
 
+    const handleWarmChannel = useCallback(
+        (key: string) => {
+            const filePaths = safeEmotesData[key]?.filePaths;
+            if (!filePaths) return;
+            warmEmoteSheet(filePaths.animated?.fileURL);
+            warmEmoteSheet(filePaths.static?.fileURL);
+        },
+        [safeEmotesData],
+    );
+
     const handleClearFilters = useCallback(() => {
         setSearchQuery('');
         setChipSearchQuery('');
@@ -186,6 +197,7 @@ export default function EmotesShowcase({ emotesData }: EmotesShowcaseProps) {
                     channels={channels}
                     activeKeys={activeChannelKeys}
                     onToggleChannel={handleToggleChannel}
+                    onWarmChannel={handleWarmChannel}
                     chipSearchQuery={chipSearchQuery}
                     onChipSearchQueryChange={setChipSearchQuery}
                     ready={ready}
@@ -198,7 +210,9 @@ export default function EmotesShowcase({ emotesData }: EmotesShowcaseProps) {
                 />
 
                 <div className="flex flex-col w-full min-h-[568px]">
-                    {channelSections.map(({ key, emoteNames }) => (
+                    {/* Before hydration the default channel would mount for a frame and pull
+                        its whole sprite sheet in, even when the persisted filters hide it. */}
+                    {ready && channelSections.map(({ key, emoteNames }) => (
                         <ChannelEmoteSection
                             key={key}
                             emoteNames={emoteNames}

@@ -3,7 +3,7 @@ import EmoteDecorator from '@/components/EmoteDecorator';
 import EmotesInstruccions from '@/components/EmotesInstruccions/EmotesInstruccions';
 import EmotesShowcase from '@/components/EmotesShowcase/EmotesShowcase';
 import { unpack } from 'msgpackr';
-import { preload } from 'react-dom';
+import { preconnect } from 'react-dom';
 import { Toaster } from 'sonner';
 
 export default async function Home() {
@@ -24,6 +24,18 @@ export default async function Home() {
     } catch (e) {
         emoteData = {};
     }
+
+    // Sheets come from a separate host; open the connections while the page boots.
+    // Worker fetches are CORS (anonymous) and CSS backgrounds are not: they use separate sockets.
+    const sheetOrigins = new Set(
+        Object.values(emoteData).flatMap(data =>
+            [data.filePaths.animated?.fileURL, data.filePaths.static?.fileURL].filter(Boolean).map(url => new URL(url!).origin),
+        ),
+    );
+    sheetOrigins.forEach(origin => {
+        preconnect(origin);
+        preconnect(origin, { crossOrigin: 'anonymous' });
+    });
 
     return (
         <div className="flex flex-col gap-medium mx-small sm:mx-large md:mx-xlarge lg:mx-[10%]">
