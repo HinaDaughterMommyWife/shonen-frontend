@@ -29,6 +29,9 @@ interface SearchFilters {
 
 const EXCLUDED_SUBSTRINGS = ['Pit', 'Toes'];
 
+// Open channels are kept in selection order; a fifth one pushes out the oldest.
+const MAX_ACTIVE_CHANNELS = 3;
+
 export default function EmotesShowcase({ emotesData }: EmotesShowcaseProps) {
     const safeEmotesData = useMemo(() => emotesData ?? {}, [emotesData]);
 
@@ -55,7 +58,7 @@ export default function EmotesShowcase({ emotesData }: EmotesShowcaseProps) {
                 const parsed = JSON.parse(raw) as Partial<SearchFilters>;
                 setSearchQuery(parsed.searchQuery ?? '');
                 setChipSearchQuery(parsed.chipSearchQuery ?? '');
-                setActiveChannelKeys(parsed.activeChannelKeys ?? DEFAULT_ACTIVE_CHANNEL_KEYS);
+                setActiveChannelKeys(parsed.activeChannelKeys?.slice(-MAX_ACTIVE_CHANNELS) ?? DEFAULT_ACTIVE_CHANNEL_KEYS);
             } catch {
                 // ignore malformed persisted filters
             }
@@ -164,7 +167,9 @@ export default function EmotesShowcase({ emotesData }: EmotesShowcaseProps) {
     });
 
     const handleToggleChannel = useCallback((key: string) => {
-        setActiveChannelKeys(prev => (prev.includes(key) ? prev.filter(k => k !== key) : [...prev, key]));
+        setActiveChannelKeys(prev =>
+            prev.includes(key) ? prev.filter(k => k !== key) : [...prev, key].slice(-MAX_ACTIVE_CHANNELS),
+        );
     }, []);
 
     const handleWarmChannel = useCallback(
