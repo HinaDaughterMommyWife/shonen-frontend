@@ -1,5 +1,7 @@
 export type TweetAlign = 'start' | 'center' | 'end';
 export type TweetTheme = 'light' | 'dark';
+/** visual = media only (data-media-max-width), post = full tweet card. */
+export type TweetEmbedKind = 'visual' | 'post';
 
 export type TweetEmbedOptions = {
   align?: TweetAlign;
@@ -7,6 +9,7 @@ export type TweetEmbedOptions = {
   /** data-media-max-width — default 560, big ~680 */
   width?: number;
   big?: boolean;
+  embed?: TweetEmbedKind;
 };
 
 const STATUS_URL_RE =
@@ -36,15 +39,25 @@ export function resolveTweetWidth(opts: TweetEmbedOptions): number {
   return opts.big ? 680 : 560;
 }
 
+/** Guess the embed kind from a pasted blockquote: X adds data-media-max-width only for "Embedded Video". */
+export function detectTweetEmbedKind(paste: string): TweetEmbedKind | null {
+  const tag = paste.match(/<blockquote\b[^>]*class=["'][^"']*twitter-(?:tweet|video)[^>]*>/i)?.[0];
+  if (!tag) return null;
+  return /data-media-max-width|twitter-video/i.test(tag) ? 'visual' : 'post';
+}
+
 /**
  * Compact source format (no script, no fat HTML):
  *   ![tweet](https://x.com/user/status/ID){ align=end theme=dark width=680 }
+ *   ![tweet](https://x.com/user/status/ID){ align=center theme=light embed=post }
  */
 export function toTweetShortMarkdown(statusUrl: string, opts: TweetEmbedOptions = {}): string {
   const align = opts.align ?? 'center';
   const theme = opts.theme ?? 'light';
-  const width = resolveTweetWidth(opts);
-  const attrs = [`align=${align}`, `theme=${theme}`, `width=${width}`];
+  const attrs = [`align=${align}`, `theme=${theme}`];
+  // Posts ignore the media width, so it is left out of the source.
+  if (opts.embed === 'post') attrs.push('embed=post');
+  else attrs.push(`width=${resolveTweetWidth(opts)}`);
   return `![tweet](${statusUrl}){ ${attrs.join(' ')} }`;
 }
 
@@ -98,6 +111,7 @@ export function expandTweetMarkdown(md: string): string {
       const align = (attrs.align || 'center').toLowerCase();
       const theme = (attrs.theme || 'light').toLowerCase() === 'dark' ? 'dark' : 'light';
       const width = Number(attrs.width) > 0 ? Number(attrs.width) : 560;
+      const post = (attrs.embed || '').toLowerCase() === 'post';
 
       const alignClass =
         align === 'end' || align === 'right'
@@ -108,7 +122,9 @@ export function expandTweetMarkdown(md: string): string {
 
       return [
         `<div class="tweet-embed ${alignClass}">`,
-        `<blockquote class="twitter-tweet" data-theme="${theme}" data-media-max-width="${width}">`,
+        post
+          ? `<blockquote class="twitter-tweet" data-theme="${theme}">`
+          : `<blockquote class="twitter-tweet" data-theme="${theme}" data-media-max-width="${width}">`,
         `<a href="${escapeAttr(statusUrl)}">${escapeAttr(statusUrl)}</a>`,
         `</blockquote>`,
         `</div>`,

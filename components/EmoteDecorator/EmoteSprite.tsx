@@ -52,6 +52,7 @@ function EmoteSprite({ name, label, emote, sheetURL, gridSize, displaySize, effe
         <div
             title={label}
             aria-label={label}
+            data-destructible="emote"
             className={`inline-block align-text-bottom bg-no-repeat bg-center ${effectClasses}`}
             style={{
                 width: `${displaySize}px`,

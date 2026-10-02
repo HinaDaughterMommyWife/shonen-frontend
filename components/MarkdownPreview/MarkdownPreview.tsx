@@ -161,7 +161,7 @@ const components: Components = {
     </li>
   ),
   p: ({ children, className, style }) => (
-    <EmoteDecorator>
+    <EmoteDecorator displaySize={48}>
       <div className={cx('md-preview-p', className)} style={style}>
         {children}
       </div>

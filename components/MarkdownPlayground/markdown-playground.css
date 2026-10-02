@@ -149,7 +149,9 @@
 }
 
 .markdown-playground__preview-body {
-  padding: 16px 18px;
+  /* Page background + no extra padding: matches ?section=comment. */
+  background: hsl(var(--background));
+  padding: 16px 0;
   overflow: auto;
   flex: 1;
   min-width: 0;

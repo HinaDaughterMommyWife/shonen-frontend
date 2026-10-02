@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import {
   beautifyContent,
@@ -9,6 +9,7 @@ import {
   toFinalMarkdownCopy,
 } from '@/lib/beautifyContent';
 import MarkdownPreview from '@/components/MarkdownPreview';
+import { EmoteData, setEmotesData } from '@/common/emotes';
 import TweetEmbedModal from './TweetEmbedModal';
 import 'react-quill-new/dist/quill.snow.css';
 import './markdown-playground.css';
@@ -38,7 +39,11 @@ const INITIAL = `<p class="ql-align-center"><span class="ql-size-large">Shonen W
 <p></p>
 <p>**negrita** y \`codigo\`</p>`;
 
-export default function MarkdownPlayground() {
+type MarkdownPlaygroundProps = {
+  emotesData?: Record<string, EmoteData>;
+};
+
+export default function MarkdownPlayground({ emotesData }: MarkdownPlaygroundProps) {
   const [mode, setMode] = useState<ViewMode>('split');
   const [content, setContent] = useState(INITIAL);
   const [beautyNote, setBeautyNote] = useState<string | null>(null);
@@ -46,6 +51,11 @@ export default function MarkdownPlayground() {
   const [copied, setCopied] = useState(false);
   const openTweetModalRef = useRef(() => setTweetModalOpen(true));
   openTweetModalRef.current = () => setTweetModalOpen(true);
+
+  // Feed the shared emote store, same as Main does for the comment section.
+  useEffect(() => {
+    if (emotesData && Object.keys(emotesData).length) setEmotesData(emotesData);
+  }, [emotesData]);
 
   const detected = useMemo(() => detectContentKind(content), [content]);
   const finalCopy = useMemo(() => toFinalMarkdownCopy(content), [content]);
@@ -169,7 +179,10 @@ export default function MarkdownPlayground() {
               Preview (react-markdown + gfm + breaks + rehype-raw + tweets)
             </div>
             <div className="markdown-playground__preview-body">
-              <MarkdownPreview content={content} />
+              {/* Same wrapper as CommentSection so wrapping and sizes match 1:1. */}
+              <div className="mx-auto w-full min-w-0 max-w-[1040px] px-5xlarge">
+                <MarkdownPreview content={content} />
+              </div>
             </div>
           </section>
         )}

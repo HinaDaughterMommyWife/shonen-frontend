@@ -11,8 +11,10 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import {
+  detectTweetEmbedKind,
   formatTwitterEmbedPaste,
   type TweetAlign,
+  type TweetEmbedKind,
   type TweetEmbedOptions,
 } from '@/lib/twitterEmbed';
 
@@ -21,6 +23,11 @@ type TweetEmbedModalProps = {
   onOpenChange: (open: boolean) => void;
   onInsert: (markdown: string) => void;
 };
+
+const EMBED_KINDS: { id: TweetEmbedKind; label: string }[] = [
+  { id: 'visual', label: 'Embedded Video' },
+  { id: 'post', label: 'Embedded Post' },
+];
 
 const ALIGNS: { id: TweetAlign; label: string }[] = [
   { id: 'start', label: 'Start' },
@@ -33,11 +40,12 @@ export default function TweetEmbedModal({ open, onOpenChange, onInsert }: TweetE
   const [align, setAlign] = useState<TweetAlign>('center');
   const [dark, setDark] = useState(false);
   const [big, setBig] = useState(false);
+  const [embed, setEmbed] = useState<TweetEmbedKind>('visual');
   const [error, setError] = useState<string | null>(null);
 
   const opts: TweetEmbedOptions = useMemo(
-    () => ({ align, theme: dark ? 'dark' : 'light', big }),
-    [align, dark, big],
+    () => ({ align, theme: dark ? 'dark' : 'light', big, embed }),
+    [align, dark, big, embed],
   );
 
   const previewShort = useMemo(() => {
@@ -76,6 +84,9 @@ export default function TweetEmbedModal({ open, onOpenChange, onInsert }: TweetE
             onChange={(e) => {
               setPaste(e.target.value);
               setError(null);
+              // Follow the kind chosen on publish.x.com when the paste tells us.
+              const kind = detectTweetEmbedKind(e.target.value);
+              if (kind) setEmbed(kind);
             }}
             rows={7}
             placeholder='<blockquote class="twitter-tweet" ...>...</blockquote> <script ...></script>'
@@ -84,6 +95,21 @@ export default function TweetEmbedModal({ open, onOpenChange, onInsert }: TweetE
         </label>
 
         <div className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-sm text-muted-foreground w-16">Embed</span>
+            {EMBED_KINDS.map(({ id, label }) => (
+              <Button
+                key={id}
+                type="button"
+                size="sm"
+                variant={embed === id ? 'default' : 'outline'}
+                onClick={() => setEmbed(id)}
+              >
+                {label}
+              </Button>
+            ))}
+          </div>
+
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm text-muted-foreground w-16">Align</span>
             {ALIGNS.map(({ id, label }) => (
@@ -125,6 +151,7 @@ export default function TweetEmbedModal({ open, onOpenChange, onInsert }: TweetE
               type="button"
               size="sm"
               variant={!big ? 'default' : 'outline'}
+              disabled={embed === 'post'}
               onClick={() => setBig(false)}
             >
               Normal (560)
@@ -133,6 +160,7 @@ export default function TweetEmbedModal({ open, onOpenChange, onInsert }: TweetE
               type="button"
               size="sm"
               variant={big ? 'default' : 'outline'}
+              disabled={embed === 'post'}
               onClick={() => setBig(true)}
             >
               Big (680)

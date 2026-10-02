@@ -2,7 +2,6 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { useSurveyStore } from '@/store';
-import { nanoid } from 'nanoid';
 import ReactMarkdown from 'react-markdown';
 import remarkBreaks from 'remark-breaks';
 import remarkGfm from 'remark-gfm';
@@ -14,6 +13,7 @@ import Image from 'next/image';
 import QuieroSelector from '@/components/QuieroSelector';
 import PixelReveal from '@/components/PixelReveal/PixelReveal';
 import MarkdownPreview from '@/components/MarkdownPreview';
+import HeliGunner from './HeliGunner';
 
 const PEPELU_SANTA = 'https://p27kfbb298.ufs.sh/f/JxRqJXKVSRBseHe47vlzWuJGf2kpoVdj4n85SAysHqMC0gD9';
 const PEPELU_IMAGE = 'https://p27kfbb298.ufs.sh/f/JxRqJXKVSRBs5jE07XQRLHr4spidyZSq0co8UYMh2EOK9NkJ';
@@ -44,6 +44,7 @@ export default function CommentSection({ markdownContent = '' }: CommentSectionP
   const songEndedRef = useRef(false);
   const songStartedRef = useRef(false);
   const fadeIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const sectionRef = useRef<HTMLElement | null>(null);
 
   const clearFade = () => {
     if (fadeIntervalRef.current) {
@@ -198,7 +199,9 @@ export default function CommentSection({ markdownContent = '' }: CommentSectionP
   };
 
   return (
-    <section className="relative w-full px-medium sm:px-4xlarge md:px-5xlarge md:py-8xlarge lg:px-9xlarge xlg:px-0 py-2xlarge overflow-x-hidden">
+    <section
+      ref={sectionRef}
+      className="relative w-full px-medium sm:px-4xlarge md:px-5xlarge md:py-8xlarge lg:px-9xlarge xlg:px-0 py-2xlarge overflow-x-hidden">
       <div className="pointer-events-none fixed inset-0 z-50">
         <video
           ref={videoRef}
@@ -212,6 +215,7 @@ export default function CommentSection({ markdownContent = '' }: CommentSectionP
           )}
         />
       </div>
+      <HeliGunner rootRef={sectionRef} />
       <EmoteContainer />
       <div className="w-full flex justify-center py-[320px] px-5xlarge" />
       <div className="mx-auto w-full min-w-0 max-w-[1040px] px-5xlarge">
@@ -223,7 +227,7 @@ export default function CommentSection({ markdownContent = '' }: CommentSectionP
           src="https://media1.tenor.com/m/kfrk4pMJbHYAAAAd/mabel-black-souls.gif"
           alt="mabel black souls"
           loading="lazy"
-          className="w-[20px] h-auto pointer-events-none select-none opacity-10"
+          className="w-[26px] h-auto pointer-events-none select-none opacity-10"
         />
       </div>
 
@@ -232,14 +236,22 @@ export default function CommentSection({ markdownContent = '' }: CommentSectionP
         <h2 className="text-center font-bold text-6xl my-[80px] max-md:text-4xl">
           Comentarios semanales
         </h2>
+        {/* Test link for HeliGunner: the first shot opens it in a new tab. */}
+        <a
+          href="https://wikipedia.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mx-auto text-2xl text-blue-500 underline"
+        >
+          wikipedia.com
+        </a>
       </div>
       <div className="mx-auto block w-full max-w-[1040px]">
         <div className="flex flex-col pt-[120px] gap-[220px]">
           {normalizedComments.map((item, index) => (
-            <div className="flex flex-col gap-[180px] items-center" key={nanoid()}>
+            <div className="flex flex-col gap-[180px] items-center" key={index}>
               <div className="w-full flex flex-col justify-center mb-[100px] px-5xlarge">
                 <div
-                  key={nanoid()}
                   id={`comment-${index}`}
                   className="flex flex-col bg-white text-black md:p-2xlarge p-large  z-20"
                 >
