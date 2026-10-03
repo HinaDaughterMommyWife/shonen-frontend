@@ -10,11 +10,14 @@ const STEP = 1 / 60;
 const GRAVITY = 1500;
 const MAX_PARTICLES = 1500;
 const ROPE_N = 12;
-const BODY_LEN = 42; // hand -> hips
-const ARM_UP = 22; // hand -> shoulder
+const BODY_LEN = 48; // hand -> hips
+const ARM_UP = 28; // hand -> shoulder, along the body axis
+// The body hangs beside the rope, not under it, so the raised arm and the grip read clearly.
+const SHOULDER_OUT = 20;
+const HIPS_OUT = 6;
 const GUN_ARM = 24; // shoulder -> gun grip
 const HEAD_R = 12;
-const HEAD_SRC = '/sapoweon.webp';
+export const HEAD_SRC = '/sapoweon.webp';
 const HEAD_PX = 18; // head sprite size in canvas px
 const LEG = 22; // thigh and shin
 const HELI_SCALE = 2; // canvas px per sprite px
@@ -23,6 +26,7 @@ const HELI_SIZE = { w: 45, h: 18 };
 const HELI_HOOK = { x: 29, y: 17 };
 const ENTER_TIME = 1.5;
 const LEAVE_TIME = 0.9;
+const ARM_DELAY = 1.4; // trigger explosion -> helicopter entrance
 
 type WeaponDef = {
   name: string;
@@ -173,7 +177,7 @@ type Damage = {
 };
 
 export type HudState = {
-  state: 'idle' | 'entering' | 'active' | 'leaving';
+  state: 'idle' | 'arming' | 'entering' | 'active' | 'leaving';
   weapon: number;
   ammo: number;
   mag: number;
@@ -223,8 +227,7 @@ function loadImage(src: string) {
 }
 
 // Shrink the head art to a few canvas px, cut alpha hard and posterize so it reads as 8-bit.
-function pixelHead(img: HTMLImageElement) {
-  const n = HEAD_PX;
+export function pixelHead(img: HTMLImageElement, n = HEAD_PX) {
   const c = document.createElement('canvas');
   c.width = n + 2;
   c.height = n + 2;
@@ -322,6 +325,7 @@ export class HeliGunner {
   private burns: Burn[] = [];
   private dmg = new Map<HTMLElement, Damage>();
   private hidden = new Map<HTMLElement, string>();
+  private triggerEl: HTMLElement | null = null;
   private openedLinks = new WeakSet<HTMLAnchorElement>();
   private linkTimers: ReturnType<typeof setTimeout>[] = [];
 
@@ -365,17 +369,49 @@ export class HeliGunner {
     if (this.state !== 'idle') return;
     this.sfx.unlock();
     void this.preload();
+    this.canvas.style.display = 'block';
+    this.enter();
+    this.last = performance.now();
+    this.raf = requestAnimationFrame(this.frame);
+  }
+
+  // Click on the trigger: blow it up, then the helicopter comes in after ARM_DELAY.
+  // Must be called from a user gesture (unlocks audio).
+  summonFrom(el: HTMLElement) {
+    if (this.state !== 'idle') return;
+    this.sfx.unlock();
+    void this.preload();
+    this.triggerEl = el;
+    this.state = 'arming';
+    this.anim = 0;
+    this.canvas.style.display = 'block';
+    this.destroy(el, this.damageState(el));
+    this.last = performance.now();
+    this.raf = requestAnimationFrame(this.frame);
+    this.emitHud();
+  }
+
+  private enter() {
     this.layout();
     this.resetRig();
     this.state = 'entering';
     this.anim = 0;
-    this.canvas.style.display = 'block';
     document.documentElement.classList.add('heli-active');
     this.sfx.startLoop('helicopter', 0.5);
     this.bind();
-    this.last = performance.now();
-    this.raf = requestAnimationFrame(this.frame);
     this.emitHud();
+  }
+
+  // The trigger comes back once the helicopter has left, so it can be called again.
+  private restoreTrigger() {
+    const el = this.triggerEl;
+    if (!el) return;
+    this.triggerEl = null;
+    const st = this.dmg.get(el);
+    if (st) this.clearMask(el, st);
+    this.dmg.delete(el);
+    el.style.visibility = this.hidden.get(el) ?? '';
+    this.hidden.delete(el);
   }
 
   selectWeapon(n: number) {
@@ -552,6 +588,7 @@ export class HeliGunner {
     if (this.state === 'idle') {
       this.canvas.style.display = 'none';
       this.unbind();
+      this.restoreTrigger();
       return;
     }
     this.raf = requestAnimationFrame(this.frame);
@@ -559,6 +596,14 @@ export class HeliGunner {
 
   private update(dt: number) {
     this.time += dt;
+    if (this.state === 'arming') {
+      // Only the trigger's debris is on screen; no rig yet.
+      this.updateParticles(dt);
+      this.shake *= 0.86;
+      this.anim += dt;
+      if (this.anim >= ARM_DELAY) this.enter();
+      return;
+    }
     if (this.state === 'entering') {
       this.anim += dt / ENTER_TIME;
       if (this.anim >= 1) {
@@ -687,16 +732,21 @@ export class HeliGunner {
     const ul = Math.hypot(ux, uy) || 1;
     ux /= ul;
     uy /= ul;
-    const sx = hand.x + ux * ARM_UP;
-    const sy = hand.y + uy * ARM_UP;
+    // Perpendicular to the body axis; `face` picks the side the body hangs on.
+    const rx = uy;
+    const ry = -ux;
+    const cx = hand.x + ux * ARM_UP;
+    const cy = hand.y + uy * ARM_UP;
+    const mx = this.mouse.seen ? this.mouse.x + window.scrollX : cx + 200;
+    const my = this.mouse.seen ? this.mouse.y + window.scrollY : cy;
+    const face = Math.cos(Math.atan2(my - cy, mx - cx)) >= 0 ? 1 : -1;
+    const sx = cx + rx * face * SHOULDER_OUT;
+    const sy = cy + ry * face * SHOULDER_OUT;
     // Long guns are held low against the chest, Rambo style.
     const w = WEAPONS[this.weapon];
     const ax = sx + ux * w.hold;
     const ay = sy + uy * w.hold;
-    const mx = this.mouse.seen ? this.mouse.x + window.scrollX : ax + 200;
-    const my = this.mouse.seen ? this.mouse.y + window.scrollY : ay;
     const aim = Math.atan2(my - ay, mx - ax);
-    const face = Math.cos(aim) >= 0 ? 1 : -1;
     const dx = Math.cos(aim);
     const dy = Math.sin(aim);
     const reach = w.reach - this.kick * 8;
@@ -705,6 +755,8 @@ export class HeliGunner {
       hips,
       ux,
       uy,
+      rx,
+      ry,
       sx,
       sy,
       aim,
@@ -1167,6 +1219,8 @@ export class HeliGunner {
         const url = URL.createObjectURL(blob);
         // Decode first: swapping to an undecoded mask makes the element flash for a frame.
         const img = new Image();
+        // CSS masks are fetched in CORS mode; match it so the decode warms the same cache entry.
+        img.crossOrigin = 'anonymous';
         img.src = url;
         img
           .decode()
@@ -1406,6 +1460,10 @@ export class HeliGunner {
     const oy = -window.scrollY / PX + shy;
 
     this.drawParticles(ox, oy, false);
+    if (this.state === 'arming') {
+      this.drawParticles(ox, oy, true);
+      return;
+    }
 
     // Rig, with the "flying in from the camera" transform while entering/leaving.
     let t = 1;
@@ -1544,11 +1602,13 @@ export class HeliGunner {
     const s = (x: number, y: number) => [P(x, ox), P(y, oy)] as const;
     const [hx, hy] = s(b.hand.x, b.hand.y);
     const [shx, shy] = s(b.sx, b.sy);
-    const [px, py] = s(b.hips.x, b.hips.y);
-    const rx = b.uy;
-    const ry = -b.ux;
-    const headX = shx + (-b.ux * 17 + rx * b.face * 5) / PX;
-    const headY = shy + (-b.uy * 17 + ry * b.face * 5) / PX;
+    const { rx, ry } = b;
+    const [px, py] = s(b.hips.x + rx * b.face * HIPS_OUT, b.hips.y + ry * b.face * HIPS_OUT);
+    const headX = shx + (-b.ux * 13 + rx * b.face * 5) / PX;
+    const headY = shy + (-b.uy * 13 + ry * b.face * 5) / PX;
+    // Rope arm: shoulder -> elbow (out to the back, clear of the head) -> fist on the rope.
+    const ex = shx + (-b.ux * 8 - rx * b.face * 17) / PX;
+    const ey = shy + (-b.uy * 8 - ry * b.face * 17) / PX;
 
     const hipVx = (b.hips.x - b.hips.px) / STEP;
     const swing = Math.sin(this.time * 2.4) * 0.12 + clamp(-hipVx * 0.002, -0.7, 0.7);
@@ -1566,7 +1626,8 @@ export class HeliGunner {
       [px, py, l2[0], l2[1]],
       [l2[0], l2[1], l2[2], l2[3]],
       [shx, shy, px, py],
-      [shx, shy, hx, hy],
+      [shx, shy, ex, ey],
+      [ex, ey, hx, hy],
       [px, py, l1[0], l1[1]],
       [l1[0], l1[1], l1[2], l1[3]],
       [shx, shy, P(b.gx, ox), P(b.gy, oy)],
@@ -1574,20 +1635,11 @@ export class HeliGunner {
     ctx.fillStyle = '#ffffff';
     for (const g of segs) this.line(g[0], g[1], g[2], g[3], 4);
     if (!this.headImg) this.disc(headX, headY, HEAD_R / PX + 1);
+    this.disc(hx, hy, 3);
     ctx.fillStyle = '#111111';
     for (const g of segs) this.line(g[0], g[1], g[2], g[3], 2);
-    if (this.headImg) {
-      // Frog head follows the body tilt and looks where the gun aims.
-      const hs = this.headImg.width;
-      ctx.save();
-      ctx.translate(Math.round(headX), Math.round(headY));
-      ctx.rotate(Math.atan2(b.uy, b.ux) - Math.PI / 2);
-      if (b.face < 0) ctx.scale(-1, 1);
-      ctx.drawImage(this.headImg, -hs / 2, -hs / 2);
-      ctx.restore();
-    } else {
-      this.disc(headX, headY, HEAD_R / PX);
-    }
+    // Fist wrapped around the rope.
+    this.disc(hx, hy, 2);
 
     // Gun.
     const img = this.gunImgs[this.weapon];
@@ -1599,6 +1651,20 @@ export class HeliGunner {
       if (b.face < 0) ctx.scale(1, -1);
       ctx.drawImage(img, -w.pivot[0], -w.pivot[1]);
       ctx.restore();
+    }
+
+    // Head last so the big M4 stock never hides the face.
+    if (this.headImg) {
+      // Frog head follows the body tilt and looks where the gun aims.
+      const hs = this.headImg.width;
+      ctx.save();
+      ctx.translate(Math.round(headX), Math.round(headY));
+      ctx.rotate(Math.atan2(b.uy, b.ux) - Math.PI / 2);
+      if (b.face < 0) ctx.scale(-1, 1);
+      ctx.drawImage(this.headImg, -hs / 2, -hs / 2);
+      ctx.restore();
+    } else {
+      this.disc(headX, headY, HEAD_R / PX);
     }
 
     if (this.flashT > 0) {

@@ -9,6 +9,8 @@ import { HeliGunner as Engine, WEAPONS, type HudState } from './engine';
 type HeliGunnerProps = {
   // Elements inside this root (plus the page header and navigation) can be destroyed.
   rootRef: RefObject<HTMLElement | null>;
+  // Clicking this element blows it up and summons the helicopter.
+  triggerRef: RefObject<HTMLElement | null>;
 };
 
 const EXTRA_ROOT_IDS = ['main-header', 'main-navigation'];
@@ -23,7 +25,7 @@ const INITIAL_HUD: HudState = {
 
 const SLOT_GAP = 150;
 
-export default function HeliGunner({ rootRef }: HeliGunnerProps) {
+export default function HeliGunner({ rootRef, triggerRef }: HeliGunnerProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const engineRef = useRef<Engine | null>(null);
   const [hud, setHud] = useState<HudState>(INITIAL_HUD);
@@ -46,15 +48,19 @@ export default function HeliGunner({ rootRef }: HeliGunnerProps) {
     });
     engineRef.current = engine;
     void engine.preload();
+    const trigger = triggerRef.current;
+    const onTrigger = () => trigger && engine.summonFrom(trigger);
+    trigger?.addEventListener('click', onTrigger);
     return () => {
+      trigger?.removeEventListener('click', onTrigger);
       engine.dispose();
       engineRef.current = null;
     };
-  }, [mounted, rootRef]);
+  }, [mounted, rootRef, triggerRef]);
 
   if (!mounted) return null;
 
-  const active = hud.state !== 'idle';
+  const active = hud.state !== 'idle' && hud.state !== 'arming';
   const count = WEAPONS.length;
 
   return createPortal(
@@ -112,28 +118,6 @@ export default function HeliGunner({ rootRef }: HeliGunnerProps) {
         </div>
       )}
 
-      <div
-        data-heli-ui
-        className="fixed bottom-24 right-4 z-[70] flex gap-2 font-mono text-white max-md:hidden"
-      >
-        {active && (
-          <button
-            type="button"
-            onClick={() => engineRef.current?.repair()}
-            className="border-2 border-white bg-black px-3 py-2 text-sm hover:bg-white hover:text-black"
-          >
-            Reparar
-          </button>
-        )}
-        <button
-          type="button"
-          onClick={() => (active ? engineRef.current?.dismiss() : engineRef.current?.summon())}
-          disabled={hud.state === 'entering' || hud.state === 'leaving'}
-          className="border-2 border-white bg-black px-4 py-2 text-lg font-bold hover:bg-white hover:text-black disabled:opacity-50"
-        >
-          {active ? 'Retirar' : 'Invocar'}
-        </button>
-      </div>
     </>,
     document.body,
   );

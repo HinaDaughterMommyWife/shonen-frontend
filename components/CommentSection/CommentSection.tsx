@@ -13,7 +13,7 @@ import Image from 'next/image';
 import QuieroSelector from '@/components/QuieroSelector';
 import PixelReveal from '@/components/PixelReveal/PixelReveal';
 import MarkdownPreview from '@/components/MarkdownPreview';
-import HeliGunner from './HeliGunner';
+import HeliGunner, { HeliHead } from './HeliGunner';
 
 const PEPELU_SANTA = 'https://p27kfbb298.ufs.sh/f/JxRqJXKVSRBseHe47vlzWuJGf2kpoVdj4n85SAysHqMC0gD9';
 const PEPELU_IMAGE = 'https://p27kfbb298.ufs.sh/f/JxRqJXKVSRBs5jE07XQRLHr4spidyZSq0co8UYMh2EOK9NkJ';
@@ -45,6 +45,7 @@ export default function CommentSection({ markdownContent = '' }: CommentSectionP
   const songStartedRef = useRef(false);
   const fadeIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const sectionRef = useRef<HTMLElement | null>(null);
+  const heliHeadRef = useRef<HTMLImageElement | null>(null);
 
   const clearFade = () => {
     if (fadeIntervalRef.current) {
@@ -201,7 +202,8 @@ export default function CommentSection({ markdownContent = '' }: CommentSectionP
   return (
     <section
       ref={sectionRef}
-      className="relative w-full px-medium sm:px-4xlarge md:px-5xlarge md:py-8xlarge lg:px-9xlarge xlg:px-0 py-2xlarge overflow-x-hidden">
+      className="relative w-full px-medium sm:px-4xlarge md:px-5xlarge md:py-8xlarge lg:px-9xlarge xlg:px-0 py-2xlarge overflow-x-hidden"
+    >
       <div className="pointer-events-none fixed inset-0 z-50">
         <video
           ref={videoRef}
@@ -215,13 +217,224 @@ export default function CommentSection({ markdownContent = '' }: CommentSectionP
           )}
         />
       </div>
-      <HeliGunner rootRef={sectionRef} />
+      <HeliGunner rootRef={sectionRef} triggerRef={heliHeadRef} />
       <EmoteContainer />
       <div className="w-full flex justify-center py-[320px] px-5xlarge" />
       <div className="mx-auto w-full min-w-0 max-w-[1040px] px-5xlarge">
         <MarkdownPreview content={markdownContent} />
       </div>
       <div className="w-full flex justify-center py-[320px] px-5xlarge" />
+      <div className="w-full flex justify-center mb-[100px] py-[380px] px-5xlarge" />
+      <div className="flex flex-col gap-large my-10">
+        <h2 className="text-center font-bold text-3xl max-md:text-4xl">
+          Te veo muy estresado Darkrai
+        </h2>
+      </div>
+      <div className="flex flex-col gap-large">
+        <h2 className="text-center font-bold text-3xl max-md:text-4xl">Click al SapoPerro</h2>
+        <HeliHead ref={heliHeadRef} />
+          </div>
+        <div className="w-full flex justify-center mb-[100px] py-[480px] px-5xlarge" />
+      <div className="flex flex-col gap-large my-10">
+        <h2 className="text-center font-bold text-3xl max-md:text-4xl">
+          Controles: click para disparar - R para recargar - 1, 2 y 3 para cambiar de arma
+        </h2>
+        <h2 className="text-center font-bold text-3xl max-md:text-4xl">
+          Puedes destruir toda la pagina, diviértete
+        </h2>
+          </div>
+          <div className="w-full flex justify-center mb-[100px] py-[380px] px-5xlarge" />
+          <img src='https://p27kfbb298.ufs.sh/f/JxRqJXKVSRBs2ZNwmtolsg76JvNkImERSopZqFPdQXbjhiCW' className='m-auto h-auto w-[30%] align-middle' />
+          <div className="w-full flex justify-center mb-[100px] py-[380px] px-5xlarge" />
+          <img src='https://p27kfbb298.ufs.sh/f/JxRqJXKVSRBsPeeqKaO6lAoc0ziTZFdDsrGXx1w7JqtVbkMO' className='m-auto h-auto w-[40%] align-middle' />
+          <div className="w-full flex justify-center mb-[100px] py-[380px] px-5xlarge" />
+          <img src='https://p27kfbb298.ufs.sh/f/JxRqJXKVSRBsCiOQ29aHgpNERYXdWuJ7GPtSqy6ja13MeQ9v' className='m-auto h-auto w-[40%] align-middle' />
+          <div className="w-full flex justify-center mb-[100px] py-[180px] px-5xlarge" />
+          <div className="flex flex-col gap-[180px] items-center">
+            <div className="w-full flex flex-col justify-center mb-[100px] px-5xlarge">
+              <div
+                className="flex flex-col bg-white text-black md:p-2xlarge p-large  z-20"
+              >
+                <ReactMarkdown
+                  remarkPlugins={[remarkGfm, remarkBreaks]}
+                  rehypePlugins={[rehypeRaw]}
+                  components={{
+                    img: ({ src, alt }) => (
+                      <img
+                        src={src}
+                        alt={alt}
+                        className="inline h-10 w-10 align-middle"
+                        loading="lazy"
+                      />
+                    ),
+                    a: ({ children, href, target }) => (
+                      <a
+                        href={href}
+                        target={'_blank'}
+                        rel={'noopener noreferrer'}
+                        className="text-blue-500 underline"
+                      >
+                        {children}
+                      </a>
+                    ),
+                    ol: ({ children }) => (
+                      <ol className="list-decimal list-inside my-4 space-y-2 text-3xl md:text-4xl pl-4">
+                        {children}
+                      </ol>
+                    ),
+                    ul: ({ children }) => (
+                      <ul className="list-disc list-inside my-4 space-y-2 text-3xl md:text-4xl pl-4">
+                        {children}
+                      </ul>
+                    ),
+                    li: ({ children }) => (
+                      <li className="text-3xl md:text-4xl whitespace-pre-line break-word leading-relaxed">
+                        {children}
+                      </li>
+                    ),
+                    p: ({ children }) => {
+                      return (
+                        <EmoteDecorator>
+                          <span className="text-4xl md:text-5xl whitespace-pre-line break-word">
+                            {children}
+                          </span>
+                        </EmoteDecorator>
+                      );
+                    },
+                  }}
+                      >
+                    Ya Darkrai, deja de ser un Alexelcapo y pon barrita para Padre Ball Beerus midoSmug
+                </ReactMarkdown>
+                  </div>
+              </div>
+          </div>
+          <div className="w-full flex justify-center mb-[100px] py-[180px] px-5xlarge" />
+          <div className="flex flex-col gap-[180px] items-center">
+            <div className="w-full flex flex-col justify-center mb-[100px] px-5xlarge">
+              <div
+                className="flex flex-col bg-white text-black md:p-2xlarge p-large  z-20"
+              >
+                <ReactMarkdown
+                  remarkPlugins={[remarkGfm, remarkBreaks]}
+                  rehypePlugins={[rehypeRaw]}
+                  components={{
+                    img: ({ src, alt }) => (
+                      <img
+                        src={src}
+                        alt={alt}
+                        className="inline h-10 w-10 align-middle"
+                        loading="lazy"
+                      />
+                    ),
+                    a: ({ children, href, target }) => (
+                      <a
+                        href={href}
+                        target={'_blank'}
+                        rel={'noopener noreferrer'}
+                        className="text-blue-500 underline"
+                      >
+                        {children}
+                      </a>
+                    ),
+                    ol: ({ children }) => (
+                      <ol className="list-decimal list-inside my-4 space-y-2 text-3xl md:text-4xl pl-4">
+                        {children}
+                      </ol>
+                    ),
+                    ul: ({ children }) => (
+                      <ul className="list-disc list-inside my-4 space-y-2 text-3xl md:text-4xl pl-4">
+                        {children}
+                      </ul>
+                    ),
+                    li: ({ children }) => (
+                      <li className="text-3xl md:text-4xl whitespace-pre-line break-word leading-relaxed">
+                        {children}
+                      </li>
+                    ),
+                    p: ({ children }) => {
+                      return (
+                        <EmoteDecorator>
+                          <span className="text-4xl md:text-5xl whitespace-pre-line break-word">
+                            {children}
+                          </span>
+                        </EmoteDecorator>
+                      );
+                    },
+                  }}
+                      >
+                    Ahora que te peleaste con el fandom de las bodrio musume dejaras de inflarle la nota a star blossom? CaitThinking
+                </ReactMarkdown>
+                  </div>
+              </div>
+          </div>
+          <div className="w-full flex justify-center mb-[100px] py-[180px] px-5xlarge" />
+          <div className="flex flex-col gap-[180px] items-center">
+            <div className="w-full flex flex-col justify-center mb-[100px] px-5xlarge">
+              <div
+                className="flex flex-col bg-white text-black md:p-2xlarge p-large  z-20"
+              >
+                <ReactMarkdown
+                  remarkPlugins={[remarkGfm, remarkBreaks]}
+                  rehypePlugins={[rehypeRaw]}
+                  components={{
+                    img: ({ src, alt }) => (
+                      <img
+                        src={src}
+                        alt={alt}
+                        className="inline h-10 w-10 align-middle"
+                        loading="lazy"
+                      />
+                    ),
+                    a: ({ children, href, target }) => (
+                      <a
+                        href={href}
+                        target={'_blank'}
+                        rel={'noopener noreferrer'}
+                        className="text-blue-500 underline"
+                      >
+                        {children}
+                      </a>
+                    ),
+                    ol: ({ children }) => (
+                      <ol className="list-decimal list-inside my-4 space-y-2 text-3xl md:text-4xl pl-4">
+                        {children}
+                      </ol>
+                    ),
+                    ul: ({ children }) => (
+                      <ul className="list-disc list-inside my-4 space-y-2 text-3xl md:text-4xl pl-4">
+                        {children}
+                      </ul>
+                    ),
+                    li: ({ children }) => (
+                      <li className="text-3xl md:text-4xl whitespace-pre-line break-word leading-relaxed">
+                        {children}
+                      </li>
+                    ),
+                    p: ({ children }) => {
+                      return (
+                        <EmoteDecorator>
+                          <span className="text-4xl md:text-5xl whitespace-pre-line break-word">
+                            {children}
+                          </span>
+                        </EmoteDecorator>
+                      );
+                    },
+                  }}
+                      >
+                          BORRO EL TWEET XDDDDDDDDDDDDDDDDDDDDDDDDDD
+                      </ReactMarkdown>
+                  </div>
+              </div>
+          </div>
+          <div className="w-full flex justify-center mb-[100px] py-[180px] px-5xlarge" />
+          <div className='w-full text-center'>
+            <EmoteDecorator>
+              <span className="text-4xl md:text-5xl whitespace-pre-line break-word">
+                dsPepelu dsPepelu2 dsPepelu3 dsPepelu4 dsPepelu5 dsPepelu6 dsPepelu7 erickdbzPepelu
+              </span>
+            </EmoteDecorator>
+          </div>
+      <div className="w-full flex justify-center mb-[100px] py-[180px] px-5xlarge" />
       <div className="flex justify-center my-[300px]">
         <img
           src="https://media1.tenor.com/m/kfrk4pMJbHYAAAAd/mabel-black-souls.gif"
@@ -236,16 +449,8 @@ export default function CommentSection({ markdownContent = '' }: CommentSectionP
         <h2 className="text-center font-bold text-6xl my-[80px] max-md:text-4xl">
           Comentarios semanales
         </h2>
-        {/* Test link for HeliGunner: the first shot opens it in a new tab. */}
-        <a
-          href="https://wikipedia.com"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mx-auto text-2xl text-blue-500 underline"
-        >
-          wikipedia.com
-        </a>
       </div>
+
       <div className="mx-auto block w-full max-w-[1040px]">
         <div className="flex flex-col pt-[120px] gap-[220px]">
           {normalizedComments.map((item, index) => (

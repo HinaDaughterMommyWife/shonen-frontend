@@ -32,7 +32,7 @@ export class Sfx {
     if (!Ctor) return Promise.resolve();
     this.ctx = new Ctor();
     this.master = this.ctx.createGain();
-    this.master.gain.value = 0.35;
+    this.master.gain.value = 0.21; // 0.35 lowered 40%
     this.master.connect(this.ctx.destination);
     const ctx = this.ctx;
     this.loading = Promise.all(
