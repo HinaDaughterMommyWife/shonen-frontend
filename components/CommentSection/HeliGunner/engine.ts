@@ -931,6 +931,11 @@ export class HeliGunner {
       });
     }
     if (cx < 0 || cy < 0 || cx >= this.vw || cy >= this.vh) return;
+    const flying = this.flyingEmoteAt(cx, cy);
+    if (flying) {
+      this.popEmote(flying);
+      return;
+    }
     const target =
       this.iframeAt(cx, cy) ?? this.resolveTarget(document.elementFromPoint(cx, cy));
     if (!target) {
@@ -963,6 +968,26 @@ export class HeliGunner {
       }
     }
     return null;
+  }
+
+  // Chat emotes bounce around in a pointer-events: none layer and move every frame,
+  // so hit-test them by rect (a little padded, they are small and fast).
+  private flyingEmoteAt(cx: number, cy: number): HTMLElement | null {
+    const pad = 6;
+    for (const el of document.querySelectorAll<HTMLElement>('[data-heli-flying]')) {
+      if (el.style.visibility === 'hidden') continue;
+      const r = el.getBoundingClientRect();
+      if (cx >= r.left - pad && cx <= r.right + pad && cy >= r.top - pad && cy <= r.bottom + pad) return el;
+    }
+    return null;
+  }
+
+  // One hit pops a flying emote. Only its look changes: the physics body keeps falling and
+  // the emote layer removes it as usual, so nothing is tracked afterwards.
+  private popEmote(el: HTMLElement) {
+    this.destroy(el, this.damageState(el));
+    this.dmg.delete(el);
+    this.hidden.delete(el);
   }
 
   private resolveTarget(el: Element | null): HTMLElement | null {

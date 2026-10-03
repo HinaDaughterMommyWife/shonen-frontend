@@ -242,6 +242,8 @@ export default function EmotePhysics({ emotes, onEmoteEnd }: EmotePhysicsProps) 
               key={id}
               src={src}
               alt="animated emote"
+              // HeliGunner can shoot these; it only hides the img, never touches the body.
+              data-heli-flying
               style={{
                 position: 'absolute',
                 width,
