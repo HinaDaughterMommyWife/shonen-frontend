@@ -198,4 +198,10 @@ export const MANGAS: Record<string, Manga> = {
     team: 'red',
     avatar: 'https://p27kfbb298.ufs.sh/f/JxRqJXKVSRBsv9mJZ7yLbhI7ovQkEdBqiwycHRXDAgmW3M4u',
   },
+  "choujin-x": {
+    id: 'choujin-x',
+    title: 'Choujin X',
+    team: 'red',
+    avatar: 'https://p27kfbb298.ufs.sh/f/JxRqJXKVSRBsjQ3lmthfnPN5u6GYC4vyXVZIsDkdxMFJwU0r',
+  },
 };
