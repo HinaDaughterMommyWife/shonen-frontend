@@ -33,7 +33,22 @@ const ari = localFont({
   variable: '--font-ari-w9500',
 });
 
-const fonts = `${geistSans.variable} ${geistMono.variable} ${greatFighter.variable} ${pixel.variable} ${ari.variable}`;
+// Christmas edition: condensed display for titles, brush script for cards and the naughty list
+const navidad = localFont({
+  src: '../fonts/BigShouldersDisplay-Variable.ttf',
+  variable: '--font-navidad',
+  weight: '100 900',
+  display: 'swap',
+});
+
+const navidadScript = localFont({
+  src: '../fonts/MrDafoe-Regular.ttf',
+  variable: '--font-navidad-script',
+  weight: '400',
+  display: 'swap',
+});
+
+const fonts = `${geistSans.variable} ${geistMono.variable} ${greatFighter.variable} ${pixel.variable} ${ari.variable} ${navidad.variable} ${navidadScript.variable}`;
 
 export const metadata: Metadata = {
   title: 'El Shonen Semanal',

@@ -204,4 +204,10 @@ export const MANGAS: Record<string, Manga> = {
     team: 'red',
     avatar: 'https://p27kfbb298.ufs.sh/f/JxRqJXKVSRBsjQ3lmthfnPN5u6GYC4vyXVZIsDkdxMFJwU0r',
   },
+  medalist: {
+    id: 'medalist',
+    title: 'Medalist',
+    team: 'blue',
+    avatar: 'https://p27kfbb298.ufs.sh/f/JxRqJXKVSRBsrDthYisj2hDJBT9SQULcygbuNp5kZARdH0j8',
+  },
 };

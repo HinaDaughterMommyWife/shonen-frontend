@@ -1,0 +1,345 @@
+/* Christmas edition ("Chocolate y Bastón" palette) */
+
+.navidad-root {
+  --nv-choco: #1a0f0d;
+  --nv-choco-deep: #0d0706;
+  font-family: var(--font-navidad), 'Arial Narrow', sans-serif;
+  overflow-x: clip;
+  background: linear-gradient(180deg, #1a0f0d 0%, #140b09 60%, #0d0706 100%);
+}
+
+html:has(.navidad-root),
+body:has(.navidad-root) {
+  background: #1a0f0d;
+}
+
+/* Logo gradient: light red, red, gold. Works per char/word. */
+.nv-gradient-text {
+  background-image: linear-gradient(180deg, #ff4d4d 0%, #e50914 48%, #f2b544 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.nv-gold-text {
+  background-image: linear-gradient(180deg, #fff4e0 0%, #f2b544 55%, #b9802a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.nv-outline-text {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1.5px rgba(255, 244, 224, 0.18);
+}
+
+/* Candy cane stripes */
+.nv-candy {
+  background: repeating-linear-gradient(-45deg, #e50914 0 10px, #fff4e0 10px 20px);
+}
+
+.nv-garland {
+  background: linear-gradient(90deg, #e50914, #f2b544 50%, #2f9e5b);
+}
+
+/* Global CSS forces border colors, so frames use box-shadow instead */
+.nv-row {
+  background: rgba(255, 244, 224, 0.03);
+  box-shadow: inset 0 0 0 1px rgba(69, 48, 42, 0.9);
+  border-radius: 14px;
+}
+
+.cm-body .markdown-preview {
+  font-size: inherit;
+}
+
+/* Soft section glows */
+.nv-glow-red {
+  background: radial-gradient(60% 50% at 15% 20%, rgba(229, 9, 20, 0.14), transparent 70%),
+    radial-gradient(50% 40% at 90% 10%, rgba(242, 181, 68, 0.1), transparent 70%);
+}
+
+.nv-glow-green {
+  background: radial-gradient(60% 50% at 50% 15%, rgba(47, 158, 91, 0.16), transparent 70%),
+    radial-gradient(40% 30% at 85% 5%, rgba(242, 181, 68, 0.08), transparent 70%);
+}
+
+.nv-glow-red,
+.nv-glow-green {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 25%, #000 60%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 25%, #000 60%, transparent 100%);
+}
+
+/* Hero backdrop: winter night over a chocolate horizon, faint stars */
+.nv-hero-sky {
+  background:
+    radial-gradient(1.5px 1.5px at 12% 18%, rgba(255, 244, 224, 0.8), transparent 60%),
+    radial-gradient(1px 1px at 28% 32%, rgba(255, 244, 224, 0.6), transparent 60%),
+    radial-gradient(1.5px 1.5px at 44% 12%, rgba(255, 244, 224, 0.7), transparent 60%),
+    radial-gradient(1px 1px at 63% 26%, rgba(255, 244, 224, 0.6), transparent 60%),
+    radial-gradient(2px 2px at 78% 14%, rgba(242, 181, 68, 0.8), transparent 60%),
+    radial-gradient(1px 1px at 90% 36%, rgba(255, 244, 224, 0.5), transparent 60%),
+    radial-gradient(1px 1px at 6% 44%, rgba(255, 244, 224, 0.5), transparent 60%),
+    radial-gradient(55% 45% at 50% 46%, rgba(242, 181, 68, 0.22), transparent 70%),
+    radial-gradient(80% 60% at 50% 60%, rgba(229, 9, 20, 0.16), transparent 75%),
+    linear-gradient(180deg, #0d0706 0%, #1f1310 45%, #33201b 72%, #1a0f0d 100%);
+}
+
+/* Scroll hint line */
+.nv-scroll-line {
+  position: relative;
+}
+
+.nv-scroll-line::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent, #f2b544, transparent);
+  animation: nv-scroll-hint 1.8s ease-in-out infinite;
+}
+
+@keyframes nv-scroll-hint {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(100%);
+  }
+}
+
+/* String lights in the navbar. Opacity only: no filters, cheap without a GPU. */
+.nv-bulb {
+  box-shadow: 0 0 6px var(--bulb);
+  animation: nv-twinkle 2.4s steps(2, jump-none) infinite;
+}
+
+@keyframes nv-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* ---------- "Más gustados": Christmas cards over the 3D tree ---------- */
+
+.xmas-card {
+  position: relative;
+  padding: 10px;
+  border-radius: 20px;
+  background: linear-gradient(160deg, #33201b, #1f1310 70%);
+  box-shadow:
+    inset 0 0 0 1px rgba(242, 181, 68, 0.55),
+    inset 0 0 0 6px #1f1310,
+    inset 0 0 0 7px rgba(242, 181, 68, 0.25),
+    0 30px 80px rgba(0, 0, 0, 0.6);
+}
+
+.xmas-card-inner {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(242, 181, 68, 0.12), transparent 60%),
+    radial-gradient(1px 1px at 20% 30%, rgba(255, 244, 224, 0.35), transparent 60%),
+    radial-gradient(1px 1px at 70% 20%, rgba(255, 244, 224, 0.3), transparent 60%),
+    radial-gradient(1px 1px at 85% 60%, rgba(255, 244, 224, 0.25), transparent 60%),
+    #261714;
+}
+
+/* ---------- "The naughty list": paper, ink, stamps ---------- */
+
+.naughty-paper {
+  position: relative;
+  color: #2b1d16;
+  background:
+    linear-gradient(90deg, transparent 54px, rgba(196, 30, 40, 0.45) 54px 56px, transparent 56px),
+    repeating-linear-gradient(180deg, transparent 0 43px, rgba(90, 120, 170, 0.22) 43px 44px),
+    linear-gradient(180deg, #fbf3e2, #f3e6cb);
+  box-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.05),
+    0 30px 70px rgba(0, 0, 0, 0.55);
+}
+
+@media (min-width: 640px) {
+  .naughty-paper {
+    background:
+      linear-gradient(90deg, transparent 84px, rgba(196, 30, 40, 0.45) 84px 86px, transparent 86px),
+      repeating-linear-gradient(180deg, transparent 0 51px, rgba(90, 120, 170, 0.22) 51px 52px),
+      linear-gradient(180deg, #fbf3e2, #f3e6cb);
+  }
+}
+
+/* Torn top and bottom edges */
+.naughty-paper::before,
+.naughty-paper::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 12px;
+  background: linear-gradient(-45deg, transparent 8px, #fbf3e2 0) 0 0 / 16px 12px repeat-x,
+    linear-gradient(45deg, transparent 8px, #fbf3e2 0) 0 0 / 16px 12px repeat-x;
+}
+
+.naughty-paper::before {
+  top: -11px;
+  transform: rotate(180deg);
+}
+
+.naughty-paper::after {
+  bottom: -11px;
+  background: linear-gradient(-45deg, transparent 8px, #f3e6cb 0) 0 0 / 16px 12px repeat-x,
+    linear-gradient(45deg, transparent 8px, #f3e6cb 0) 0 0 / 16px 12px repeat-x;
+}
+
+.naughty-ink {
+  color: #2b1d16;
+}
+
+.naughty-stamp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 10px;
+  border-radius: 6px;
+  font-family: var(--font-navidad), sans-serif;
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+
+.naughty-strike {
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  top: 55%;
+  height: 3px;
+  border-radius: 2px;
+  background: #2b1d16;
+  /* low so the crossed-out title stays readable */
+  opacity: 0.3;
+  transform-origin: left center;
+}
+
+/* Faded photo look without CSS filters */
+.naughty-avatar {
+  position: relative;
+}
+
+.naughty-avatar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(243, 230, 203, 0.35);
+}
+
+/* ---------- "Cartas a SapoNuel": airmail letters ---------- */
+
+.letter {
+  position: relative;
+  padding: 8px;
+  border-radius: 6px;
+  background: repeating-linear-gradient(
+    -45deg,
+    #e50914 0 14px,
+    #fff4e0 14px 22px,
+    #2f9e5b 22px 36px,
+    #fff4e0 36px 44px
+  );
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55);
+}
+
+.letter-paper {
+  position: relative;
+  border-radius: 2px;
+  color: #2b1d16;
+  background:
+    radial-gradient(120% 60% at 100% 0%, rgba(242, 181, 68, 0.14), transparent 60%),
+    linear-gradient(180deg, #fff8ea, #f6ead2);
+}
+
+.letter-paper .markdown-preview {
+  --mp-fg: #2b1d16;
+  --mp-muted: #7a6656;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+.letter-paper .markdown-preview code,
+.letter-paper .markdown-preview .md-preview-code {
+  background: rgba(43, 29, 22, 0.08);
+}
+
+.letter-paper .markdown-preview .md-preview-link {
+  color: #b3121b;
+}
+
+/* Postage stamp: white frame with a dotted "perforated" edge */
+.letter-stamp {
+  position: relative;
+  padding: 5px;
+  background: #fffdf7;
+  outline: 3px dotted #fffdf7;
+  outline-offset: 1px;
+  box-shadow: 0 2px 6px rgba(43, 29, 22, 0.25);
+}
+
+.letter-postmark {
+  border-radius: 9999px;
+  box-shadow:
+    inset 0 0 0 2px rgba(43, 29, 22, 0.45),
+    inset 0 0 0 6px transparent,
+    inset 0 0 0 7px rgba(43, 29, 22, 0.3);
+  color: rgba(43, 29, 22, 0.5);
+}
+
+/* Weekly markdown panel (dark) */
+.nv-panel {
+  border-radius: 20px;
+  background: linear-gradient(170deg, #261714, #1a0f0d);
+  box-shadow:
+    inset 0 0 0 1px rgba(242, 181, 68, 0.35),
+    0 30px 70px rgba(0, 0, 0, 0.5);
+}
+
+.nv-panel .markdown-preview {
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  --mp-fg: #fff4e0;
+}
+
+/* Markdown sizes are rem based; scale them down to match the page (-25%) */
+.navidad-root .markdown-preview .md-preview-p {
+  font-size: 0.94rem;
+}
+.navidad-root .markdown-preview .md-preview-ul {
+  font-size: 0.86rem;
+}
+.navidad-root .markdown-preview h1 {
+  font-size: 1.5rem;
+}
+.navidad-root .markdown-preview h2 {
+  font-size: 1.24rem;
+}
+.navidad-root .markdown-preview h3 {
+  font-size: 1.01rem;
+}
+
+/* Gradient only paints inside each char box; extend it so accents (Á, Ó) stay visible */
+.st-char {
+  padding-top: 0.22em;
+  margin-top: -0.22em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nv-scroll-line::after,
+  .nv-bulb {
+    animation: none;
+  }
+}

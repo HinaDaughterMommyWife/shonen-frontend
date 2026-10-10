@@ -15,6 +15,19 @@ export const SFX_NAMES = [
 
 export type SfxName = (typeof SFX_NAMES)[number];
 
+// The helicopter loop is 70% quieter overall; the master already took 30% of that.
+const LOOP_TRIM = (0.3 / 0.7) * 0.9; // then 10% more
+
+// Gunshots and explosions were still too loud: 70% quieter than the master level.
+const TRIM: Partial<Record<SfxName, number>> = {
+  glock: 0.3,
+  spas12: 0.3,
+  m4a1: 0.3,
+  explosion: 0.3,
+};
+
+const MASTER_VOLUME = 0.147; // 0.35 lowered 40%, then another 30%
+
 export class Sfx {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
@@ -32,7 +45,8 @@ export class Sfx {
     if (!Ctor) return Promise.resolve();
     this.ctx = new Ctor();
     this.master = this.ctx.createGain();
-    this.master.gain.value = 0.21; // 0.35 lowered 40%
+    this.master.gain.value = document.hidden ? 0 : MASTER_VOLUME;
+    document.addEventListener('visibilitychange', this.onVisibility);
     this.master.connect(this.ctx.destination);
     const ctx = this.ctx;
     this.loading = Promise.all(
@@ -49,6 +63,11 @@ export class Sfx {
     return this.loading;
   }
 
+  // Silence everything while the tab is hidden or the window is minimized.
+  private onVisibility = () => {
+    if (this.master) this.master.gain.value = document.hidden ? 0 : MASTER_VOLUME;
+  };
+
   // Must run inside a user gesture.
   unlock() {
     void this.ctx?.resume();
@@ -62,7 +81,7 @@ export class Sfx {
     src.buffer = buffer;
     src.playbackRate.value = rate;
     const gain = ctx.createGain();
-    gain.gain.value = volume;
+    gain.gain.value = volume * (TRIM[name] ?? 1);
     src.connect(gain).connect(this.master);
     src.start();
   }
@@ -76,7 +95,7 @@ export class Sfx {
     src.loop = true;
     const gain = ctx.createGain();
     gain.gain.value = 0;
-    gain.gain.linearRampToValueAtTime(this.muted ? 0 : volume, ctx.currentTime + 0.8);
+    gain.gain.linearRampToValueAtTime(this.muted ? 0 : volume * LOOP_TRIM, ctx.currentTime + 0.8);
     src.connect(gain).connect(this.master);
     src.start();
     this.loop = { src, gain };
@@ -85,7 +104,7 @@ export class Sfx {
   setLoop(volume: number, rate: number) {
     if (!this.loop || !this.ctx) return;
     const t = this.ctx.currentTime;
-    this.loop.gain.gain.setTargetAtTime(this.muted ? 0 : volume, t, 0.1);
+    this.loop.gain.gain.setTargetAtTime(this.muted ? 0 : volume * LOOP_TRIM, t, 0.1);
     this.loop.src.playbackRate.setTargetAtTime(rate, t, 0.1);
   }
 
@@ -101,6 +120,7 @@ export class Sfx {
   }
 
   dispose() {
+    document.removeEventListener('visibilitychange', this.onVisibility);
     this.stopLoop(0);
     void this.ctx?.close();
     this.ctx = null;

@@ -18,6 +18,8 @@ export default {
         'great-fighter': ['var(--font-great-fighter)'],
         'pixel': ['var(--font-pixel)'],
         'ari-w9500': ['var(--font-ari-w9500)'],
+        navidad: ['var(--font-navidad)', 'Arial Narrow', 'sans-serif'],
+        'navidad-script': ['var(--font-navidad-script)', 'cursive'],
       },
       screens: {
         xss: '320px',
@@ -39,6 +41,22 @@ export default {
         '6xlarge': '96px',
       },
       colors: {
+        // "Chocolate y Bastón" palette (Christmas edition)
+        navidad: {
+          choco: '#1A0F0D',
+          'choco-deep': '#0D0706',
+          cacao: '#261714',
+          'cacao-light': '#33201B',
+          modal: '#1F1310',
+          line: '#45302A',
+          cream: '#FFF4E0',
+          beige: '#D9C6B0',
+          latte: '#9C8573',
+          red: '#E50914',
+          'red-hover': '#FF0F1F',
+          gold: '#F2B544',
+          holly: '#2F9E5B',
+        },
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         card: {
