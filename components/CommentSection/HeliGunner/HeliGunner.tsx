@@ -9,8 +9,6 @@ import { HeliGunner as Engine, WEAPONS, type HudState } from './engine';
 type HeliGunnerProps = {
   // Elements inside this root (plus the page header and navigation) can be destroyed.
   rootRef: RefObject<HTMLElement | null>;
-  // Clicking this element blows it up and summons the helicopter.
-  triggerRef: RefObject<HTMLElement | null>;
 };
 
 const EXTRA_ROOT_IDS = ['main-header', 'main-navigation'];
@@ -25,7 +23,20 @@ const INITIAL_HUD: HudState = {
 
 const SLOT_GAP = 150;
 
-export default function HeliGunner({ rootRef, triggerRef }: HeliGunnerProps) {
+// Konami code, arrows only; WASD works as the same keys.
+const KONAMI = ['up', 'up', 'down', 'down', 'left', 'right', 'left', 'right'];
+const KONAMI_KEYS: Record<string, string> = {
+  ArrowUp: 'up',
+  w: 'up',
+  ArrowDown: 'down',
+  s: 'down',
+  ArrowLeft: 'left',
+  a: 'left',
+  ArrowRight: 'right',
+  d: 'right',
+};
+
+export default function HeliGunner({ rootRef }: HeliGunnerProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const engineRef = useRef<Engine | null>(null);
   const [hud, setHud] = useState<HudState>(INITIAL_HUD);
@@ -48,19 +59,31 @@ export default function HeliGunner({ rootRef, triggerRef }: HeliGunnerProps) {
     });
     engineRef.current = engine;
     void engine.preload();
-    const trigger = triggerRef.current;
-    const onTrigger = () => trigger && engine.summonFrom(trigger);
-    trigger?.addEventListener('click', onTrigger);
+    let progress = 0;
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const dir = KONAMI_KEYS[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+      if (!dir) return;
+      if (dir === KONAMI[progress]) progress++;
+      else progress = dir === KONAMI[0] ? 1 : 0;
+      if (progress === KONAMI.length) {
+        progress = 0;
+        engine.summon();
+      }
+    };
+    window.addEventListener('keydown', onKey);
     return () => {
-      trigger?.removeEventListener('click', onTrigger);
+      window.removeEventListener('keydown', onKey);
       engine.dispose();
       engineRef.current = null;
     };
-  }, [mounted, rootRef, triggerRef]);
+  }, [mounted, rootRef]);
 
   if (!mounted) return null;
 
-  const active = hud.state !== 'idle' && hud.state !== 'arming';
+  const active = hud.state !== 'idle' && hud.state !== 'arming' && hud.state !== 'crashing';
   const count = WEAPONS.length;
 
   return createPortal(
@@ -118,6 +141,16 @@ export default function HeliGunner({ rootRef, triggerRef }: HeliGunnerProps) {
         </div>
       )}
 
+      {active && (
+        <button
+          type="button"
+          data-heli-ui
+          onClick={() => engineRef.current?.dismiss()}
+          className="fixed bottom-6 left-6 z-[70] border-2 border-white/60 bg-black/75 px-4 py-2 font-mono text-sm font-bold uppercase text-white transition-colors hover:border-yellow-300 hover:text-yellow-300 max-md:hidden"
+        >
+          Retirada
+        </button>
+      )}
     </>,
     document.body,
   );

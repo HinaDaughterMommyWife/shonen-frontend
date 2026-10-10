@@ -27,6 +27,12 @@ const HELI_HOOK = { x: 29, y: 17 };
 const ENTER_TIME = 1.5;
 const LEAVE_TIME = 0.9;
 const ARM_DELAY = 1.4; // trigger explosion -> helicopter entrance
+const HELI_HP = 60;
+// Damage stage by remaining hp fraction: 0 = pristine, 1-4 = increasingly wrecked, then it blows up.
+const HELI_STAGE_AT = [0.8, 0.6, 0.4, 0.2];
+const HELI_TINT = ['', 'rgba(30,20,12,0.22)', 'rgba(30,20,12,0.4)', 'rgba(20,12,8,0.55)', 'rgba(12,8,6,0.7)'];
+const CRASH_MIN = 1.2; // seconds of falling before the crash counts as a retreat
+const CRASH_MAX = 3.2;
 
 type WeaponDef = {
   name: string;
@@ -41,6 +47,8 @@ type WeaponDef = {
   recoil: number;
   shake: number;
   hole: number;
+  // Damage dealt to the helicopter per bullet/pellet that hits it.
+  dmg: number;
   // Grip anchor: how far down the torso from the shoulder, and arm length from there.
   hold: number;
   reach: number;
@@ -64,6 +72,7 @@ export const WEAPONS: WeaponDef[] = [
     recoil: 70,
     shake: 2,
     hole: 14,
+    dmg: 2.5,
     hold: 0,
     reach: GUN_ARM,
     sound: 'glock',
@@ -84,6 +93,7 @@ export const WEAPONS: WeaponDef[] = [
     recoil: 320,
     shake: 7,
     hole: 9 * Math.sqrt(1.4), // 1.4x crater area per pellet
+    dmg: 1.5,
     hold: 12,
     reach: 14,
     sound: 'spas12',
@@ -103,6 +113,7 @@ export const WEAPONS: WeaponDef[] = [
     recoil: 45,
     shake: 1.5,
     hole: 12,
+    dmg: 1,
     hold: 12,
     reach: 14,
     sound: 'm4a1',
@@ -177,7 +188,7 @@ type Damage = {
 };
 
 export type HudState = {
-  state: 'idle' | 'arming' | 'entering' | 'active' | 'leaving';
+  state: 'idle' | 'arming' | 'entering' | 'active' | 'leaving' | 'crashing';
   weapon: number;
   ammo: number;
   mag: number;
@@ -299,6 +310,11 @@ export class HeliGunner {
   private assets: Promise<void> | null = null;
 
   private heli = { x: 0, y: 0, vx: 0, vy: 0, off: 0, tilt: 0 };
+  private heliHp = HELI_HP;
+  private heliFxT = 0;
+  private heliSprites: (HTMLCanvasElement | null)[] = [];
+  // Falling helicopter after it blows up.
+  private crash = { vx: 0, vy: 0, spin: 0 };
   private lastScroll = 0;
   private camV = 0;
   private heliScreenY = 80;
@@ -394,6 +410,8 @@ export class HeliGunner {
   private enter() {
     this.layout();
     this.resetRig();
+    this.heliHp = HELI_HP;
+    this.heliFxT = 0;
     this.state = 'entering';
     this.anim = 0;
     document.documentElement.classList.add('heli-active');
@@ -604,6 +622,10 @@ export class HeliGunner {
       if (this.anim >= ARM_DELAY) this.enter();
       return;
     }
+    if (this.state === 'crashing') {
+      this.updateCrash(dt);
+      return;
+    }
     if (this.state === 'entering') {
       this.anim += dt / ENTER_TIME;
       if (this.anim >= 1) {
@@ -615,6 +637,8 @@ export class HeliGunner {
       this.sfx.setLoop(0.5, 1.5 - 0.5 * easeOutCubic(this.anim));
     } else if (this.state === 'leaving') {
       this.anim += dt / LEAVE_TIME;
+      this.sfx.setLoop(0.5, 1 + 0.7 * this.anim);
+      this.shake = Math.max(this.shake, 2 * this.anim);
       if (this.anim >= 1) {
         this.state = 'idle';
         this.particles = [];
@@ -623,7 +647,11 @@ export class HeliGunner {
         return;
       }
     } else if (this.state === 'active') {
-      this.sfx.setLoop(0.5, 1 + Math.min(0.35, Math.abs(this.camV) * 0.0002));
+      const st = this.heliStage();
+      // A wounded engine sags and sputters.
+      const sputter = st >= 2 ? Math.sin(this.time * 31) * 0.03 * st : 0;
+      this.sfx.setLoop(0.5, 1 + Math.min(0.35, Math.abs(this.camV) * 0.0002) - st * 0.07 + sputter);
+      this.heliTrail(dt);
     }
 
     this.updateRig(dt);
@@ -631,6 +659,29 @@ export class HeliGunner {
     this.updateParticles(dt);
     this.shake *= 0.86;
     if (this.shake < 0.05) this.shake = 0;
+  }
+
+  private updateCrash(dt: number) {
+    const heli = this.heli;
+    this.anim += dt;
+    this.crash.vy += GRAVITY * 0.7 * dt;
+    heli.x += this.crash.vx * dt;
+    heli.y += this.crash.vy * dt;
+    heli.tilt += this.crash.spin * dt;
+    this.heliHp = 0;
+    this.heliTrail(dt);
+    this.updateRope(dt, 0);
+    this.updateParticles(dt);
+    this.shake *= 0.9;
+    if (this.shake < 0.05) this.shake = 0;
+    const offscreen = heli.y > window.scrollY + this.vh + 200;
+    if (this.anim >= CRASH_MAX || (offscreen && this.anim >= CRASH_MIN)) {
+      // Counts as a retreat, but the helicopter is gone so there is no animation.
+      this.state = 'idle';
+      this.particles = [];
+      this.tracers = [];
+      this.emitHud();
+    }
   }
 
   private updateRig(dt: number) {
@@ -930,6 +981,10 @@ export class HeliGunner {
         vr: 0,
       });
     }
+    if (this.state === 'active' && this.heliHit(x, y)) {
+      this.damageHeli(w, x, y);
+      return;
+    }
     if (cx < 0 || cy < 0 || cx >= this.vw || cy >= this.vh) return;
     const flying = this.flyingEmoteAt(cx, cy);
     if (flying) {
@@ -943,6 +998,169 @@ export class HeliGunner {
       return;
     }
     this.damage(target, w, cx, cy, x, y, angle);
+  }
+
+  // ---------------------------------------------------------------- helicopter damage
+
+  private heliStage() {
+    if (this.heliHp <= 0) return 4;
+    const f = this.heliHp / HELI_HP;
+    let st = 0;
+    for (const t of HELI_STAGE_AT) if (f <= t) st++;
+    return st;
+  }
+
+  // World-space point vs. the tilted helicopter sprite.
+  private heliHit(x: number, y: number) {
+    const dx = x - this.heli.x;
+    const dy = y - this.heli.y;
+    const c = Math.cos(-this.heli.tilt);
+    const n = Math.sin(-this.heli.tilt);
+    const lx = dx * c - dy * n;
+    const ly = dx * n + dy * c;
+    const hw = (HELI_SIZE.w * HELI_SCALE * PX) / 2 + 4;
+    const hh = (HELI_SIZE.h * HELI_SCALE * PX) / 2 + 4;
+    return Math.abs(lx) <= hw && Math.abs(ly) <= hh;
+  }
+
+  private damageHeli(w: WeaponDef, x: number, y: number) {
+    const before = this.heliStage();
+    this.heliHp = Math.max(0, this.heliHp - w.dmg);
+    this.sfx.play('hit', 0.6, rand(0.8, 1.1));
+    this.shake += 1.5;
+    for (let i = 0; i < 5; i++) {
+      this.spawn({
+        k: K.Pixel,
+        x,
+        y,
+        vx: rand(-200, 200),
+        vy: rand(-260, -40),
+        life: rand(0.2, 0.5),
+        max: 0.5,
+        s: 1,
+        c: i % 2 ? '#fff7a1' : '#9aa0a6',
+        g: 0.8,
+        r: 0,
+        vr: 0,
+      });
+    }
+    if (this.heliHp <= 0) {
+      this.crashHeli();
+      return;
+    }
+    if (this.heliStage() !== before) {
+      // Stage change: a burst so the new damage level reads.
+      this.puff(this.heli.x, this.heli.y, 12, 1.4);
+      this.sfx.play('explosion', 0.35, 1.5);
+      this.shake += 5;
+    }
+  }
+
+  // Hp ran out: the helicopter blows up and falls with the figure still on the rope.
+  private crashHeli() {
+    this.state = 'crashing';
+    this.anim = 0;
+    this.trigger = false;
+    this.reloading = false;
+    this.crash = { vx: this.heli.vx + rand(-40, 40), vy: -140, spin: (Math.random() < 0.5 ? -1 : 1) * rand(1.2, 2) };
+    this.explosion(this.heli.x, this.heli.y, 2.4, 180);
+    this.sfx.play('explosion', 1, 0.8);
+    this.shake += 16;
+    document.documentElement.classList.remove('heli-active');
+    this.sfx.stopLoop(1.2);
+    this.emitHud();
+  }
+
+  // Smoke and fire trailing from a damaged helicopter, heavier at each stage.
+  private heliTrail(dt: number) {
+    const st = this.heliStage();
+    if (st === 0) return;
+    this.heliFxT -= dt;
+    if (this.heliFxT > 0) return;
+    this.heliFxT = [0, 0.16, 0.1, 0.06, 0.035][st];
+    const x = this.heli.x + rand(-34, 12);
+    const y = this.heli.y + rand(-14, 6);
+    this.spawn({
+      k: K.Smoke,
+      x,
+      y,
+      vx: rand(-40, 40) - this.heli.vx * 0.3,
+      vy: rand(-80, -30),
+      life: rand(0.6, 1.2),
+      max: 1.2,
+      s: rand(2, 4),
+      c: st < 3 ? '#8a8a8a' : '#2e2e2e',
+      g: -0.03,
+      r: 0,
+      vr: 0,
+    });
+    if (st >= 3) {
+      this.spawn({
+        k: K.Fire,
+        x,
+        y,
+        vx: rand(-25, 25),
+        vy: rand(-100, -30),
+        life: rand(0.25, 0.5),
+        max: 0.5,
+        s: rand(2, 5),
+        c: '',
+        g: -0.05,
+        r: 0,
+        vr: 0,
+      });
+    }
+    if (st >= 2 && Math.random() < 0.3) {
+      this.spawn({
+        k: K.Pixel,
+        x,
+        y,
+        vx: rand(-120, 120),
+        vy: rand(-200, -40),
+        life: rand(0.2, 0.45),
+        max: 0.45,
+        s: 1,
+        c: '#ffd23f',
+        g: 0.8,
+        r: 0,
+        vr: 0,
+      });
+    }
+  }
+
+  // Cached sprite per damage stage: the base art with scorch tint and burn marks.
+  private heliSprite(stage: number): CanvasImageSource | null {
+    const img = this.heliImg;
+    if (!img) return null;
+    if (stage === 0) return img;
+    let c = this.heliSprites[stage];
+    if (!c) {
+      c = document.createElement('canvas');
+      c.width = img.width;
+      c.height = img.height;
+      const g = c.getContext('2d')!;
+      g.drawImage(img, 0, 0);
+      g.globalCompositeOperation = 'source-atop';
+      g.fillStyle = HELI_TINT[stage];
+      g.fillRect(0, 0, c.width, c.height);
+      g.fillStyle = 'rgba(0,0,0,0.55)';
+      const marks = [
+        [0.3, 0.45],
+        [0.55, 0.3],
+        [0.7, 0.6],
+        [0.15, 0.6],
+      ];
+      for (let i = 0; i < stage; i++) {
+        const m = marks[i];
+        g.fillRect(Math.round(m[0] * c.width), Math.round(m[1] * c.height), 3, 2);
+      }
+      if (stage >= 3) {
+        g.fillStyle = 'rgba(255,120,20,0.25)';
+        g.fillRect(0, Math.round(c.height * 0.5), c.width, Math.round(c.height * 0.5));
+      }
+      this.heliSprites[stage] = c;
+    }
+    return c;
   }
 
   // The first time a `target="_blank"` link takes damage it opens (so links stay reachable
@@ -1490,18 +1708,29 @@ export class HeliGunner {
       return;
     }
 
-    // Rig, with the "flying in from the camera" transform while entering/leaving.
-    let t = 1;
-    if (this.state === 'entering') t = easeOutCubic(this.anim);
-    else if (this.state === 'leaving') t = 1 - easeOutCubic(this.anim);
-    if (t < 1) {
-      const s = 1 + 7 * (1 - t);
+    // Rig, with the "flying in from the camera" transform while entering and a
+    // climb-away retreat while leaving.
+    if (this.state === 'leaving') {
+      const p = this.anim * this.anim * this.anim;
       const c = this.rigCenter(ox, oy);
-      const ax = this.W * 0.5 + (c.x - this.W * 0.5) * t;
-      const ay = this.H * 0.85 + (c.y - this.H * 0.85) * t;
-      this.speedLines(1 - t);
-      ctx.setTransform(s, 0, 0, s, ax - c.x * s, ay - c.y * s);
-      ctx.globalAlpha = Math.min(1, t * 3 + 0.2);
+      const ang = -0.35 * p;
+      const k = 1 - 0.4 * p;
+      this.retreatLines(p);
+      ctx.translate(c.x + this.W * 0.1 * p, c.y - this.H * 1.2 * p);
+      ctx.rotate(ang);
+      ctx.scale(k, k);
+      ctx.translate(-c.x, -c.y);
+    } else if (this.state === 'entering') {
+      const t = easeOutCubic(this.anim);
+      if (t < 1) {
+        const s = 1 + 7 * (1 - t);
+        const c = this.rigCenter(ox, oy);
+        const ax = this.W * 0.5 + (c.x - this.W * 0.5) * t;
+        const ay = this.H * 0.85 + (c.y - this.H * 0.85) * t;
+        this.speedLines(1 - t);
+        ctx.setTransform(s, 0, 0, s, ax - c.x * s, ay - c.y * s);
+        ctx.globalAlpha = Math.min(1, t * 3 + 0.2);
+      }
     }
     this.drawRig(ox, oy);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -1514,6 +1743,19 @@ export class HeliGunner {
   private rigCenter(ox: number, oy: number) {
     const hips = this.pts[ROPE_N + 1];
     return { x: this.heli.x / PX + ox, y: (this.heli.y + hips.y) / 2 / PX + oy };
+  }
+
+  // Falling streaks while the helicopter climbs away.
+  private retreatLines(p: number) {
+    const ctx = this.ctx;
+    ctx.fillStyle = '#ffffff';
+    ctx.globalAlpha = 0.45 * Math.min(1, p * 3);
+    for (let i = 0; i < 24; i++) {
+      const x = rand(0, this.W);
+      const y = rand(0, this.H);
+      this.line(x, y, x, y + 20 + 90 * p, 1);
+    }
+    ctx.globalAlpha = 1;
   }
 
   private speedLines(k: number) {
@@ -1612,7 +1854,7 @@ export class HeliGunner {
       ctx.rotate(this.heli.tilt);
       const w = HELI_SIZE.w * HELI_SCALE;
       const h = HELI_SIZE.h * HELI_SCALE;
-      ctx.drawImage(this.heliImg, -w / 2, -h / 2, w, h);
+      ctx.drawImage(this.heliSprite(this.heliStage()) ?? this.heliImg, -w / 2, -h / 2, w, h);
       const spin = Math.abs(Math.cos(this.time * 38));
       const blade = 6 + spin * 40;
       ctx.fillStyle = '#cfcfcf';
