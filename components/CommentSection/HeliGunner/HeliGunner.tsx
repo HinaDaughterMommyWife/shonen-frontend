@@ -9,6 +9,8 @@ import { HeliGunner as Engine, WEAPONS, type HudState } from './engine';
 type HeliGunnerProps = {
   // Elements inside this root (plus the page header and navigation) can be destroyed.
   rootRef: RefObject<HTMLElement | null>;
+  /** Called when the helicopter leaves / returns to the idle state. */
+  onActiveChange?: (active: boolean) => void;
 };
 
 const EXTRA_ROOT_IDS = ['main-header', 'main-navigation'];
@@ -36,13 +38,20 @@ const KONAMI_KEYS: Record<string, string> = {
   d: 'right',
 };
 
-export default function HeliGunner({ rootRef }: HeliGunnerProps) {
+export default function HeliGunner({ rootRef, onActiveChange }: HeliGunnerProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const engineRef = useRef<Engine | null>(null);
   const [hud, setHud] = useState<HudState>(INITIAL_HUD);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => setMounted(true), []);
+
+  const running = hud.state !== 'idle';
+  const activeChangeRef = useRef(onActiveChange);
+  activeChangeRef.current = onActiveChange;
+  useEffect(() => {
+    activeChangeRef.current?.(running);
+  }, [running]);
 
   // Build the engine and preload sprites/sounds as soon as the section opens.
   useEffect(() => {

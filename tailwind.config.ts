@@ -18,6 +18,8 @@ export default {
         'great-fighter': ['var(--font-great-fighter)'],
         'pixel': ['var(--font-pixel)'],
         'ari-w9500': ['var(--font-ari-w9500)'],
+        vice: ['var(--font-vice)', 'Arial Narrow', 'sans-serif'],
+        'vice-script': ['var(--font-vice-script)', 'cursive'],
       },
       screens: {
         xss: '320px',
@@ -39,6 +41,15 @@ export default {
         '6xlarge': '96px',
       },
       colors: {
+        vice: {
+          night: '#0c0d1b',
+          'night-deep': '#07080f',
+          pink: '#ff4fa3',
+          orange: '#ffb04a',
+          sun: '#ffe08a',
+          cyan: '#3de8ff',
+          purple: '#8b5cff',
+        },
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         card: {

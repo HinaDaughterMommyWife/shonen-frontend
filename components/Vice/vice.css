@@ -1,0 +1,160 @@
+/* Vice edition (Rockstar VI inspired) */
+
+.vice-root {
+  --vice-night: #0c0d1b;
+  --vice-night-deep: #07080f;
+  --vice-slant: 4vh;
+  font-family: var(--font-vice), 'Arial Narrow', sans-serif;
+  overflow-x: clip;
+}
+
+html:has(.vice-root),
+body:has(.vice-root) {
+  background: #0c0d1b;
+}
+
+/* Vertical sunset gradient, like the GTA VI logo. Works per char/word. */
+.vice-gradient-text {
+  background-image: linear-gradient(180deg, #ffe08a 0%, #ffb04a 28%, #ff4fa3 62%, #8b5cff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.vice-gradient-text-cold {
+  background-image: linear-gradient(180deg, #e9fbff 0%, #3de8ff 35%, #2e8bff 65%, #8b5cff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.vice-outline-text {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.22);
+}
+
+.bg-vice-sunset {
+  background: linear-gradient(90deg, #ffb04a, #ff4fa3 50%, #8b5cff);
+}
+
+.bg-vice-cold {
+  background: linear-gradient(90deg, #3de8ff, #2e8bff 50%, #8b5cff);
+}
+
+/* Cut corner frames (the site uses 4vh polygons) */
+.vice-slant {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--vice-slant)), calc(100% - var(--vice-slant)) 100%, 0 100%);
+}
+
+.vice-slant-sm {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+}
+
+/* Global CSS forces border colors, so frames use gradients/box-shadow instead */
+.vice-panel {
+  background: linear-gradient(160deg, rgba(139, 92, 255, 0.12), rgba(12, 13, 27, 0.6) 60%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 24px), calc(100% - 24px) 100%, 0 100%);
+}
+
+.vice-row {
+  background: rgba(255, 255, 255, 0.03);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
+}
+
+.vice-gradient-frame {
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(255, 176, 74, 0.6), rgba(255, 79, 163, 0.5) 40%, rgba(61, 232, 255, 0.4));
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 28px), calc(100% - 28px) 100%, 0 100%);
+}
+
+.vice-glass {
+  background: linear-gradient(170deg, rgba(26, 27, 48, 0.96), rgba(12, 13, 27, 0.98));
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 27px), calc(100% - 27px) 100%, 0 100%);
+}
+
+.cm-body .markdown-preview {
+  font-size: inherit;
+}
+
+/* Soft section glows over the electric blue base */
+.vice-glow-pink {
+  background: radial-gradient(60% 50% at 15% 20%, rgba(255, 79, 163, 0.16), transparent 70%),
+    radial-gradient(50% 40% at 90% 10%, rgba(255, 176, 74, 0.1), transparent 70%);
+}
+
+.vice-glow-cyan {
+  background: radial-gradient(60% 50% at 85% 20%, rgba(61, 232, 255, 0.14), transparent 70%),
+    radial-gradient(50% 40% at 10% 0%, rgba(46, 139, 255, 0.12), transparent 70%);
+}
+
+.vice-glow-purple {
+  background: radial-gradient(60% 50% at 50% 15%, rgba(139, 92, 255, 0.18), transparent 70%);
+}
+
+/* Hero backdrop: retro sunset (sun, horizon line, vertical grid) */
+.vice-hero-sunset {
+  background:
+    linear-gradient(180deg, transparent 55%, rgba(12, 13, 27, 0.2) 55.2%, transparent 56%) 0 0 / 100% 100%,
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 80px),
+    radial-gradient(circle at 50% 58%, #ffe08a 0 9%, #ffb04a 9.2% 13%, transparent 13.2%),
+    linear-gradient(180deg, #1b1f6b 0%, #5b2a8a 32%, #c2407f 52%, #ff8a5c 64%, #2a1650 64.2%, #0c0d1b 100%);
+}
+
+/* Scroll hint line */
+.vice-scroll-line {
+  position: relative;
+}
+
+.vice-scroll-line::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent, #ff4fa3, transparent);
+  animation: vice-scroll-hint 1.8s ease-in-out infinite;
+}
+
+@keyframes vice-scroll-hint {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(100%);
+  }
+}
+
+/* Film grain on top of everything */
+.vice-grain {
+  background-image: url('/noise.gif');
+  opacity: 0.035;
+  mix-blend-mode: screen;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vice-scroll-line::after {
+    animation: none;
+  }
+}
+
+/* Glows fade in/out vertically so sections have no hard top edge */
+.vice-glow-pink,
+.vice-glow-cyan,
+.vice-glow-purple {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 25%, #000 60%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 25%, #000 60%, transparent 100%);
+}
+
+/* Long text (markdown, comments) in a readable sans, titles stay condensed */
+.vice-glass .markdown-preview {
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+/* Gradient only paints inside each char box; extend it so accents (Á, Ó) stay visible */
+.st-char {
+  padding-top: 0.22em;
+  margin-top: -0.22em;
+}

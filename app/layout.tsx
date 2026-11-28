@@ -33,7 +33,22 @@ const ari = localFont({
   variable: '--font-ari-w9500',
 });
 
-const fonts = `${geistSans.variable} ${geistMono.variable} ${greatFighter.variable} ${pixel.variable} ${ari.variable}`;
+// Free stand-ins for Rockstar's GTA Art Deco (Big Shoulders Display) and Rage Italic (Mr Dafoe)
+const vice = localFont({
+  src: '../fonts/BigShouldersDisplay-Variable.ttf',
+  variable: '--font-vice',
+  weight: '100 900',
+  display: 'swap',
+});
+
+const viceScript = localFont({
+  src: '../fonts/MrDafoe-Regular.ttf',
+  variable: '--font-vice-script',
+  weight: '400',
+  display: 'swap',
+});
+
+const fonts = `${geistSans.variable} ${geistMono.variable} ${greatFighter.variable} ${pixel.variable} ${ari.variable} ${vice.variable} ${viceScript.variable}`;
 
 export const metadata: Metadata = {
   title: 'El Shonen Semanal',

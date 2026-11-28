@@ -276,7 +276,36 @@ export function pixelHead(img: HTMLImageElement, n = HEAD_PX) {
     }
   }
   g.putImageData(data, 0, 0);
+  drawShades(g, sz);
   return c;
+}
+
+// 80s shutter shades (pink-orange, horizontal slats) over the frog's eyes.
+// Coords are for the 20px head canvas.
+function drawShades(g: CanvasRenderingContext2D, size: number) {
+  const u = size / 20;
+  const px = (x: number, y: number, w: number, h: number, color: string) => {
+    g.fillStyle = color;
+    g.fillRect(Math.round(x * u), Math.round(y * u), Math.max(1, Math.round(w * u)), Math.max(1, Math.round(h * u)));
+  };
+  const top = '#ff8a5b'; // orange top bar
+  const pink = '#ff5d80'; // pink with an orange tint
+  const gap = '#2a0f24'; // dark between slats
+  const line = '#111111';
+  px(1, 6, 18, 1, line);
+  px(2, 6, 16, 1, top);
+  px(3, 6, 2, 1, '#ffd0a0'); // shine
+  for (const y of [7, 9]) {
+    px(2, y, 16, 1, gap);
+    px(2, y, 1, 1, pink);
+    px(17, y, 1, 1, pink);
+    px(9, y, 2, 1, pink); // bridge
+  }
+  px(2, 8, 16, 1, pink);
+  px(3, 10, 6, 1, pink); // bottom slats, nose gap in the middle
+  px(11, 10, 6, 1, pink);
+  px(1, 7, 1, 1, line); // temples
+  px(18, 7, 1, 1, line);
 }
 
 // Source art faces left; flip once so every sprite faces right (+x).
@@ -1899,14 +1928,61 @@ export class HeliGunner {
       [l1[0], l1[1], l1[2], l1[3]],
       [shx, shy, P(b.gx, ox), P(b.gy, oy)],
     ];
+    // Goofy gym-bro bulk: barrel chest, round biceps, Popeye forearms, chicken legs.
+    // Only drawn on top of the same joints, so the rope grip and gun pivot do not move.
+    const [gpx, gpy] = s(b.gx, b.gy);
+    const bump = (t: number, at: number, w: number) => Math.exp(-(((t - at) / w) ** 2));
+    type Muscle = [number, number, number, number, (t: number) => number];
+    // Back to front; each part gets its own white outline so arms read apart from the torso.
+    const ropeArm: Muscle[] = [
+      [shx, shy, ex, ey, (t) => 1 + 3.3 * bump(t, 0.5, 0.3)],
+      [ex, ey, hx, hy, (t) => 1 + 3.1 * bump(t, 0.62, 0.22)],
+    ];
+    // wide chest tapering to a tiny waist
+    const torso: Muscle[] = [[shx, shy, px, py, (t) => 1.8 + 5.6 * (1 - t) ** 1.4 + 1.6 * bump(t, 0.2, 0.18)]];
+    // one segment: bicep near the shoulder, forearm before the grip
+    const gunArm: Muscle[] = [
+      [shx, shy, gpx, gpy, (t) => 1 + 3.3 * bump(t, 0.28, 0.16) + 2.8 * bump(t, 0.7, 0.13)],
+    ];
+    const bulk = (part: Muscle[], pad: number) => {
+      for (const [x0, y0, x1, y1, r] of part) {
+        const n = Math.max(2, Math.ceil(Math.hypot(x1 - x0, y1 - y0)));
+        for (let i = 0; i <= n; i++) {
+          const t = i / n;
+          const rad = r(t);
+          if (rad >= 1.4) this.disc(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, rad + pad);
+        }
+      }
+    };
+    const drawPart = (part: Muscle[], extra?: (pad: number) => void) => {
+      ctx.fillStyle = '#ffffff';
+      bulk(part, 1);
+      extra?.(1);
+      ctx.fillStyle = '#111111';
+      bulk(part, 0);
+      extra?.(0);
+    };
+
+    // Thin limbs (legs, joints) first, as before.
     ctx.fillStyle = '#ffffff';
     for (const g of segs) this.line(g[0], g[1], g[2], g[3], 4);
     if (!this.headImg) this.disc(headX, headY, HEAD_R / PX + 1);
-    this.disc(hx, hy, 3);
     ctx.fillStyle = '#111111';
     for (const g of segs) this.line(g[0], g[1], g[2], g[3], 2);
+
+    drawPart(ropeArm);
     // Fist wrapped around the rope.
+    ctx.fillStyle = '#ffffff';
+    this.disc(hx, hy, 3);
+    ctx.fillStyle = '#111111';
     this.disc(hx, hy, 2);
+    drawPart(torso, (pad) => this.disc(shx, shy, 4.2 + pad));
+    // Pec line + abs, a few white pixels so the bulk reads as muscle.
+    ctx.fillStyle = '#ffffff';
+    const tx = (t: number) => shx + (px - shx) * t;
+    const ty = (t: number) => shy + (py - shy) * t;
+    for (const t of [0.32, 0.5, 0.66]) ctx.fillRect(Math.round(tx(t)), Math.round(ty(t)), 1, 1);
+    drawPart(gunArm);
 
     // Gun.
     const img = this.gunImgs[this.weapon];

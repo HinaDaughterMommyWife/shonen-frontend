@@ -1,15 +1,11 @@
 import { URLS } from '@/common';
 import { EMOTES_TUTORIAL_IMAGE_URL, EmoteData } from '@/common/emotes';
-import Header from '@/components/Header';
-import Main from '@/components/Main';
-import TopWindow from '@/components/TopWindow';
-import StateManagerProvider from '@/providers/StateManager';
+import ViceMain from '@/components/Vice/ViceMain';
 import { Section } from '@/store';
 import { HistoricalResponse } from '@/store/historical';
 import { CloudInterface, SurveyResponse } from '@/store/survey';
 import { fetchFirstOkText } from '@/lib/fetchPastebin';
 import { unpack } from 'msgpackr';
-import { TextQueueProvider } from '../providers/TextQueueContext';
 
 interface SearchParams {
   section: string;
@@ -106,22 +102,17 @@ export default async function Home({ searchParams }: { searchParams: Promise<Sea
 
   const params = await searchParams;
 
-  const section = (params.section || Section.LIKED) as Section;
+  const validSections = Object.values(Section) as string[];
+  const section = validSections.includes(params.section) ? (params.section as Section) : undefined;
 
+  // Vice edition (Rockstar VI inspired): all three sections on one scrolling page.
+  // The previous layout (Header / Main / TopWindow) is still in components/ if needed.
   return (
-    <StateManagerProvider initialSection={section}>
-      <TextQueueProvider>
-        <Header emotesData={emoteData} headerText={pastebinHeaderText} />
-        <Main
-          historicalData={dataHistorical}
-          surveyData={dataSurvey}
-          responseStatus={statusData}
-          experimentalData={dataExperimental}
-          emotesData={emoteData}
-          pastebinMarkdown={pastebinMarkdown}
-        />
-        <TopWindow />
-      </TextQueueProvider>
-    </StateManagerProvider>
+    <ViceMain
+      emotesData={emoteData}
+      pastebinMarkdown={pastebinMarkdown}
+      headerText={pastebinHeaderText}
+      initialSection={section}
+    />
   );
 }
