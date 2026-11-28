@@ -146,7 +146,7 @@ export default function RankingSection({
         <>
           <TeamBattle items={items} leaderPrefix={battleLeaderPrefix} />
 
-          <div className="mx-auto mt-24 flex w-full max-w-[1200px] flex-col gap-24 px-5 sm:gap-32 sm:px-10">
+          <div className="mx-auto mt-32 flex w-full max-w-[1200px] flex-col gap-32 px-5 sm:gap-44 sm:px-10">
             {featured.map((item, i) => (
               <FeaturedBlock
                 key={item.id}
@@ -157,7 +157,7 @@ export default function RankingSection({
           </div>
 
           {rest.length > 0 && (
-            <div className="mx-auto mt-28 flex w-full max-w-[1200px] flex-col gap-3 px-5 pb-10 sm:px-10">
+            <div className="mx-auto mt-40 flex w-full max-w-[1200px] flex-col gap-3 px-5 pb-10 sm:px-10">
               <span className="mb-4 font-vice text-xs font-semibold uppercase tracking-[0.4em] text-white/50">
                 Ranking completo
               </span>
@@ -178,12 +178,13 @@ function FeaturedBlock({ item, label }: { item: RankedManga; label?: string }) {
     <div
       data-score={item.score}
       data-share={item.share}
-      className="rk-feat relative grid grid-cols-[40%_1fr] items-center gap-5 sm:gap-10 md:grid-cols-[380px_1fr] md:gap-16"
+      className="rk-feat relative grid grid-cols-[40%_1fr] items-center gap-5 sm:gap-10 md:grid-cols-[380px_1fr] md:gap-24"
     >
       <div className="relative w-full">
         <div
-          className="rk-feat-glow pointer-events-none absolute -inset-10 rounded-full blur-3xl"
-          style={{ background: team.glow }}
+          // radial gradient instead of a CSS blur: same halo, cheap without GPU
+          className="rk-feat-glow pointer-events-none absolute -inset-16"
+          style={{ background: `radial-gradient(closest-side, ${team.glow}, transparent)` }}
         />
         <div className="rk-feat-frame vice-slant relative aspect-[4/5] overflow-hidden">
           <div className="rk-feat-img absolute inset-0">
@@ -193,7 +194,7 @@ function FeaturedBlock({ item, label }: { item: RankedManga; label?: string }) {
           <span
             className={cn(
               'absolute bottom-2 left-3 font-vice font-black leading-none text-white/95 sm:bottom-4 sm:left-5',
-              'text-5xl sm:text-[110px]',
+              'text-[36px]/none sm:text-[82.5px]',
             )}
           >
             #{item.position}
@@ -203,14 +204,14 @@ function FeaturedBlock({ item, label }: { item: RankedManga; label?: string }) {
 
       <div className="rk-feat-info flex min-w-0 flex-col gap-2 sm:gap-4">
         {label ? (
-          <span className="font-vice-script text-2xl text-vice-sun sm:text-5xl">
+          <span className="font-vice-script text-[18px]/[1.33] text-vice-sun sm:text-[36px]/none">
             {label}
           </span>
         ) : null}
         <h3
           className={cn(
             'break-words font-vice font-black uppercase leading-[0.85] tracking-tight text-white',
-            'text-3xl sm:text-7xl',
+            'text-[22.5px]/[1.2] sm:text-[54px]/none',
           )}
         >
           {item.title}
@@ -218,7 +219,7 @@ function FeaturedBlock({ item, label }: { item: RankedManga; label?: string }) {
         <TeamChip team={item.team} />
         <div className="mt-1 flex items-baseline gap-3 sm:mt-4">
           <span
-            className="rk-feat-count font-vice text-5xl font-black tabular-nums sm:text-8xl"
+            className="rk-feat-count font-vice text-[36px]/none font-black tabular-nums sm:text-[72px]/none"
             style={{ color: team.main }}
           >
             {item.score}
@@ -261,20 +262,20 @@ function RankRow({ item }: { item: RankedManga }) {
         className="rk-bar absolute inset-y-0 left-0 w-full origin-left opacity-25 transition-opacity group-hover:opacity-40"
         style={{ background: team.gradient }}
       />
-      <span className="relative w-12 shrink-0 text-center font-vice text-3xl font-black tabular-nums text-white/90 sm:w-16 sm:text-5xl">
+      <span className="relative w-12 shrink-0 text-center font-vice text-[22.5px]/[1.2] font-black tabular-nums text-white/90 sm:w-16 sm:text-[36px]/none">
         {item.position}
       </span>
       <div className="vice-slant-sm relative h-14 w-12 shrink-0 overflow-hidden sm:h-20 sm:w-16">
         <MangaAvatar src={item.avatar} alt={item.title} />
       </div>
-      <h4 className="relative min-w-0 flex-1 truncate font-vice text-xl font-bold uppercase tracking-wide text-white sm:text-3xl">
+      <h4 className="relative min-w-0 flex-1 truncate font-vice text-[15px]/[1.4] font-bold uppercase tracking-wide text-white sm:text-[22.5px]/[1.2]">
         {item.title}
       </h4>
       <span
         className="relative hidden h-2 w-2 shrink-0 rounded-full sm:block"
         style={{ background: team.main, boxShadow: `0 0 10px ${team.main}` }}
       />
-      <span className="relative font-vice text-2xl font-black tabular-nums text-white sm:text-4xl">{item.score}</span>
+      <span className="relative font-vice text-[18px]/[1.33] font-black tabular-nums text-white sm:text-[27px]/[1.11]">{item.score}</span>
       <DeltaBadge className="relative" position={item.position} previous={item.previous} />
     </div>
   );
@@ -282,8 +283,8 @@ function RankRow({ item }: { item: RankedManga }) {
 
 export function EmptyState() {
   return (
-    <div className="mx-auto max-w-[1200px] px-5 py-24 text-center sm:px-10">
-      <p className="font-vice-script text-4xl text-vice-pink">sin datos todavía</p>
+    <div className="mx-auto max-w-[1200px] px-5 py-32 text-center sm:px-10">
+      <p className="font-vice-script text-[27px]/[1.11] text-vice-pink">sin datos todavía</p>
       <p className="mt-3 font-vice text-sm uppercase tracking-[0.3em] text-white/50">
         Los resultados aparecen cuando cierre la encuesta
       </p>

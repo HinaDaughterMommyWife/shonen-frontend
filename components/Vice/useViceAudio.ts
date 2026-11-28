@@ -10,31 +10,56 @@ export const VICE_AUDIO_SRC =
 export const VOLUME_MAX = 20;
 export const VOLUME_DEFAULT = 5;
 const START_DELAY_MS = 3000;
-/** Volume cap while ducked (e.g. while reading the comments). */
-export const VOLUME_DUCKED = 3;
+/** Volume while reading the comments (same 0..100 scale as the slider). */
+export const VOLUME_COMMENTS = 4;
+
+/**
+ * Scroll driven music level:
+ * - 'normal': the slider value.
+ * - 'silent': faded out to 0 (comments intro / markdown panel).
+ * - 'comments': back up to VOLUME_COMMENTS once the first comment shows.
+ */
+export type AudioScene = 'normal' | 'silent' | 'comments';
 
 /**
  * Background music. `start()` must run inside a user gesture: it unlocks playback
  * right away (muted play + pause, needed by iOS Safari) and starts the track 3s later.
  * The audio is muted while the tab is hidden or the window is minimized.
- * `setDucked(true)` fades the volume down to VOLUME_DUCKED (the slider keeps the user's value).
+ * `setScene()` fades between scroll driven levels. Moving the slider always wins
+ * until the next scene change; muting with the slider (0) is always respected.
  */
 export function useViceAudio() {
   const audioRef = useRef<HTMLAudioElement>(null);
   const timer = useRef<number | undefined>(undefined);
   const [volume, setVolume] = useState(VOLUME_DEFAULT);
-  const [ducked, setDucked] = useState(false);
-  const lastDucked = useRef(ducked);
+  const [scene, setScene] = useState<AudioScene>('normal');
+  const lastScene = useRef(scene);
+  const lastVolume = useRef(volume);
+  // true after the slider moved inside a scene: the slider value wins until the scene changes
+  const userOverride = useRef(false);
 
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
-    const target = (ducked ? Math.min(volume, VOLUME_DUCKED) : volume) / 100;
-    // slow fade when ducking changes, near-instant when the slider moves
-    const duration = lastDucked.current !== ducked ? 1.8 : 0.15;
-    lastDucked.current = ducked;
-    gsap.to(audio, { volume: target, duration, ease: 'sine.inOut', overwrite: true });
-  }, [volume, ducked]);
+    const sceneChanged = lastScene.current !== scene;
+    if (sceneChanged) userOverride.current = false;
+    else if (lastVolume.current !== volume) userOverride.current = true;
+    lastScene.current = scene;
+    lastVolume.current = volume;
+
+    let level = volume;
+    if (!userOverride.current && volume > 0) {
+      if (scene === 'silent') level = 0;
+      else if (scene === 'comments') level = VOLUME_COMMENTS;
+    }
+    // slow fade on scene changes, near-instant when the slider moves
+    gsap.to(audio, {
+      volume: level / 100,
+      duration: sceneChanged ? 1.8 : 0.15,
+      ease: 'sine.inOut',
+      overwrite: true,
+    });
+  }, [volume, scene]);
 
   useEffect(() => {
     const onVisibility = () => {
@@ -70,5 +95,5 @@ export function useViceAudio() {
     }, START_DELAY_MS);
   }, []);
 
-  return { audioRef, volume, setVolume, setDucked, start };
+  return { audioRef, volume, setVolume, setScene, start };
 }

@@ -65,7 +65,7 @@ export default function CommentsSection({ comments, markdown = '' }: CommentsSec
 
 
   return (
-    <section ref={root} id={Section.COMMENT} data-vice-section className="relative pb-32">
+    <section ref={root} id={Section.COMMENT} data-vice-section className="relative pb-44">
       <div className="vice-glow-purple pointer-events-none absolute inset-x-0 top-0 h-[900px]" />
 
       <SectionTitle index="03" kicker="La voz de la comunidad" title="Comentarios" question={sectionInfo.title} />
@@ -83,14 +83,14 @@ export default function CommentsSection({ comments, markdown = '' }: CommentsSec
           <br /><br /><br /><br /><br /><br /><br /><br /><br /><br /><br /><br /><br /><br /><br /><br /><br /><br /><br /><br /><br /><br /><br /><br /><br /><br /><br /><br />
 
       {comments.length > 0 ? (
-        <div className="mx-auto mt-28 flex w-full max-w-[1040px] flex-col gap-16 px-5 sm:gap-24 sm:px-10">
+        <div className="mx-auto mt-40 flex w-full max-w-[1040px] flex-col gap-24 px-5 sm:gap-32 sm:px-10">
           {comments.map((comment, i) => (
             <CommentCard key={i} comment={comment} index={i} />
           ))}
         </div>
       ) : (
         !markdown.trim() && (
-          <p className="mx-auto max-w-[1200px] px-5 text-center font-vice-script text-4xl text-vice-pink sm:px-10">
+          <p className="mx-auto max-w-[1200px] px-5 text-center font-vice-script text-[27px]/[1.11] text-vice-pink sm:px-10">
             sin comentarios esta semana
           </p>
         )
@@ -119,7 +119,7 @@ function CommentCard({ comment, index }: { comment: ViceComment; index: number }
     <article className={`cm-card relative w-full sm:w-[85%] ${alignRight ? 'sm:self-end' : 'sm:self-start'}`}>
       <span
         aria-hidden
-        className={`cm-quote vice-gradient-text pointer-events-none absolute -top-6 z-10 select-none font-vice text-[90px] font-black leading-[0.8] drop-shadow-[0_4px_18px_rgba(255,79,163,0.45)] sm:-top-8 sm:text-[120px] ${
+        className={`cm-quote vice-gradient-text pointer-events-none absolute -top-6 z-10 select-none font-vice text-[67.5px] font-black leading-[0.8] drop-shadow-[0_4px_18px_rgba(255,79,163,0.45)] sm:-top-8 sm:text-[90px] ${
           alignRight ? 'right-6' : 'left-6'
         }`}
       >
@@ -136,7 +136,7 @@ function CommentCard({ comment, index }: { comment: ViceComment; index: number }
               <ChapterChip id={comment.leastFavorite} kind="dislike" />
             </div>
           </div>
-          <div className="cm-body text-lg sm:text-2xl">
+          <div className="cm-body text-[13.5px]/[1.56] sm:text-[18px]/[1.33]">
             <MarkdownPreview content={comment.text} />
                   </div>
 

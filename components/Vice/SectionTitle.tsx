@@ -90,27 +90,27 @@ export default function SectionTitle({
   );
 
   return (
-    <div ref={root} className="relative mx-auto w-full max-w-[1200px] px-5 pb-16 pt-32 sm:px-10 sm:pt-44">
+    <div ref={root} className="relative mx-auto w-full max-w-[1200px] px-5 pb-24 pt-44 sm:px-10 sm:pt-56">
       <span
         aria-hidden
-        className="st-index vice-outline-text pointer-events-none absolute -top-6 right-2 select-none font-vice text-[38vw] font-black leading-none sm:right-6 sm:text-[22vw] lg:text-[260px]"
+        className="st-index vice-outline-text pointer-events-none absolute -top-6 right-2 select-none font-vice text-[28.5vw] font-black leading-none sm:right-6 sm:text-[16.5vw] lg:text-[195px]"
       >
         {index}
       </span>
-      <span className="st-kicker block font-vice-script text-3xl text-vice-pink sm:text-5xl">{kicker}</span>
+      <span className="st-kicker block font-vice-script text-[22.5px]/[1.2] text-vice-pink sm:text-[36px]/none">{kicker}</span>
       <h2
-        className={`st-title ${accent} mt-4 font-vice text-[15vw] font-black uppercase leading-[0.9] tracking-tight sm:text-[11vw] lg:text-[150px]`}
+        className={`st-title ${accent} mt-4 font-vice text-[11.25vw] font-black uppercase leading-[0.9] tracking-tight sm:text-[8.25vw] lg:text-[112.5px]`}
       >
         {title}
       </h2>
       {question ? (
-        <p className="st-question mt-6 max-w-2xl font-vice text-lg font-medium uppercase tracking-[0.12em] text-white/70 sm:text-2xl">
+        <p className="st-question mt-6 max-w-2xl font-vice text-[13.5px]/[1.56] font-medium uppercase tracking-[0.12em] text-white/70 sm:text-[18px]/[1.33]">
           {question}
         </p>
       ) : null}
       {total !== undefined ? (
         <div className="st-total mt-8 flex items-baseline gap-3">
-          <span className="st-count font-vice text-5xl font-black tabular-nums text-white sm:text-7xl">0</span>
+          <span className="st-count font-vice text-[36px]/none font-black tabular-nums text-white sm:text-[54px]/none">0</span>
           <span className="font-vice text-sm font-semibold uppercase tracking-[0.35em] text-white/50">
             {totalLabel}
           </span>

@@ -49,7 +49,7 @@ export default function ViceMarquee({ words, tilt = -3 }: ViceMarqueeProps) {
   return (
     <div
       ref={root}
-      className="relative overflow-hidden py-10 sm:py-16"
+      className="relative overflow-hidden py-10 sm:py-24"
       style={{ transform: `rotate(${tilt}deg)` }}
       aria-hidden
     >
@@ -57,7 +57,7 @@ export default function ViceMarquee({ words, tilt = -3 }: ViceMarqueeProps) {
         {line.map((word, i) => (
           <span
             key={`a-${i}`}
-            className={`font-vice text-[16vw] font-black uppercase leading-none sm:text-[9vw] ${
+            className={`font-vice text-[12vw] font-black uppercase leading-none sm:text-[6.75vw] ${
               i % 2 === 0 ? 'vice-outline-text' : 'vice-gradient-text'
             }`}
           >
@@ -70,7 +70,7 @@ export default function ViceMarquee({ words, tilt = -3 }: ViceMarqueeProps) {
         {line.map((word, i) => (
           <span
             key={`b-${i}`}
-            className={`font-vice text-[16vw] font-black uppercase leading-none sm:text-[9vw] ${
+            className={`font-vice text-[12vw] font-black uppercase leading-none sm:text-[6.75vw] ${
               i % 2 === 1 ? 'vice-outline-text' : 'text-white/90'
             }`}
           >

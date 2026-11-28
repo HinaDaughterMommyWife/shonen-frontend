@@ -17,10 +17,9 @@ export default function ViceStatement() {
     () => {
       gsap.fromTo(
         '.stm-word',
-        { opacity: 0.12, filter: 'blur(3px)' },
+        { opacity: 0.12 },
         {
           opacity: 1,
-          filter: 'blur(0px)',
           ease: 'none',
           stagger: 0.1,
           scrollTrigger: { trigger: root.current, start: 'top 75%', end: 'bottom 55%', scrub: true },
@@ -33,8 +32,8 @@ export default function ViceStatement() {
   const words = STATEMENT.split(' ');
 
   return (
-    <section ref={root} className="relative mx-auto max-w-[1100px] px-6 py-32 sm:px-10 sm:py-48">
-      <p className="font-vice text-[9vw] font-bold uppercase leading-[1.02] tracking-tight text-white sm:text-6xl lg:text-7xl">
+    <section ref={root} className="relative mx-auto max-w-[1100px] px-6 py-44 sm:px-10 sm:py-64">
+      <p className="font-vice text-[6.75vw] font-bold uppercase leading-[1.02] tracking-tight text-white sm:text-[45px]/none lg:text-[54px]/none">
         {words.map((word, i) => {
           const highlighted = word.startsWith('[');
           const clean = word.replace(/[[\]]/g, '');

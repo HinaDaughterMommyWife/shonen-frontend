@@ -29,16 +29,16 @@ export default function ViceFooter() {
   );
 
   return (
-    <footer ref={root} className="relative overflow-hidden pt-24">
+    <footer ref={root} className="relative overflow-hidden pt-32">
       <div className="ft-meta mx-auto flex max-w-[1400px] flex-col items-center gap-4 px-5 text-center sm:px-10">
         <ViceLogo className="h-16 w-16" sweepDelay={2.5} />
-        <span className="font-vice-script text-4xl text-vice-pink sm:text-5xl">nos vemos la próxima semana</span>
+        <span className="font-vice-script text-[27px]/[1.11] text-vice-pink sm:text-[36px]/none">nos vemos la próxima semana</span>
         <span className="font-vice text-xs font-semibold uppercase tracking-[0.4em] text-white/40">
           El Shonen Semanal · Vice Edition
         </span>
       </div>
       <div className="mt-10 overflow-hidden">
-        <p className="ft-word vice-gradient-text text-center font-vice text-[22vw] font-black uppercase leading-[0.78] tracking-tight">
+        <p className="ft-word vice-gradient-text text-center font-vice text-[16.5vw] font-black uppercase leading-[0.78] tracking-tight">
           Semanal
         </p>
       </div>

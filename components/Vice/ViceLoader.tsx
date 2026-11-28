@@ -30,7 +30,6 @@ export default function ViceLoader({ onStart, onDone }: ViceLoaderProps) {
     gsap.to('.loader-stage', {
       opacity: 0,
       scale: 1.06,
-      filter: 'blur(8px)',
       duration: 0.7,
       ease: 'power2.in',
       onComplete: () => doneRef.current(),
@@ -50,8 +49,8 @@ export default function ViceLoader({ onStart, onDone }: ViceLoaderProps) {
 
       tl.fromTo(
         '.loader-stage',
-        { opacity: 0, scale: 0.92, filter: 'blur(10px)' },
-        { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 0.8, ease: 'power2.out' },
+        { opacity: 0, scale: 0.92 },
+        { opacity: 1, scale: 1, duration: 0.8, ease: 'power2.out' },
         0,
       )
         // fake stalls make the loading feel "real"

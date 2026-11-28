@@ -2,6 +2,7 @@
 
 import { useRef } from 'react';
 import { gsap, useGSAP } from './gsap';
+import EmoteDecorator from '@/components/EmoteDecorator';
 import FrogLogo from './FrogLogo';
 
 interface ViceHeroProps {
@@ -48,8 +49,8 @@ export default function ViceHero({ play, headerText, onIntroDone }: ViceHeroProp
         )
         .fromTo(
           '.hero-reveal-title',
-          { opacity: 0, scale: 1.6, filter: 'blur(16px)' },
-          { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 0.5 },
+          { opacity: 0, scale: 1.6 },
+          { opacity: 1, scale: 1, duration: 0.5 },
           0.5,
         )
         .to({}, { duration: 0.2 });
@@ -70,8 +71,8 @@ export default function ViceHero({ play, headerText, onIntroDone }: ViceHeroProp
       )
         .fromTo(
           '.hero-logo-inner',
-          { opacity: 0, scale: 1.55, filter: 'blur(14px)' },
-          { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 1.4, ease: 'expo.out' },
+          { opacity: 0, scale: 1.55 },
+          { opacity: 1, scale: 1, duration: 1.4, ease: 'expo.out' },
           0.9,
         )
         .fromTo('.hero-tag', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.8 }, 1.7)
@@ -98,10 +99,10 @@ export default function ViceHero({ play, headerText, onIntroDone }: ViceHeroProp
       </div>
 
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
-        <span className="hero-reveal-kicker font-vice-script text-4xl text-vice-sun opacity-0 sm:text-6xl">
+        <span className="hero-reveal-kicker font-vice-script text-[27px]/[1.11] text-vice-sun opacity-0 sm:text-[45px]/none">
           Bienvenidos a
         </span>
-        <h1 className="hero-reveal-title vice-gradient-text font-vice text-[18vw] font-black uppercase leading-[0.82] tracking-tight opacity-0 sm:text-[12vw]">
+        <h1 className="hero-reveal-title vice-gradient-text font-vice text-[13.5vw] font-black uppercase leading-[0.82] tracking-tight opacity-0 sm:text-[9vw]">
           El Shonen
           <br />
           Semanal
@@ -110,11 +111,11 @@ export default function ViceHero({ play, headerText, onIntroDone }: ViceHeroProp
 
       <div className="hero-tag-wrap absolute inset-x-0 bottom-[14%]">
       <div className="hero-tag flex flex-col items-center gap-2 px-6 text-center opacity-0">
-        <span className="font-vice-script text-3xl text-vice-pink sm:text-4xl">SapoPerro Presenta</span>
+        <span className="font-vice-script text-[22.5px]/[1.2] text-vice-pink sm:text-[27px]/[1.11]">SapoPerro Presenta</span>
         {headerText ? (
-          <p className="max-w-xl font-vice text-sm font-medium uppercase tracking-[0.25em] text-white/70 sm:text-base">
-            {headerText}
-          </p>
+          <div className="max-w-xl font-vice text-sm font-medium uppercase tracking-[0.25em] text-white/70 sm:text-base">
+            <EmoteDecorator displaySize={28}>{headerText}</EmoteDecorator>
+          </div>
         ) : null}
       </div>
       </div>

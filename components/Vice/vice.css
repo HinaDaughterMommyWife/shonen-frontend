@@ -128,12 +128,6 @@ body:has(.vice-root) {
 }
 
 /* Film grain on top of everything */
-.vice-grain {
-  background-image: url('/noise.gif');
-  opacity: 0.035;
-  mix-blend-mode: screen;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .vice-scroll-line::after {
     animation: none;
@@ -146,6 +140,23 @@ body:has(.vice-root) {
 .vice-glow-purple {
   -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 25%, #000 60%, transparent 100%);
   mask-image: linear-gradient(180deg, transparent 0%, #000 25%, #000 60%, transparent 100%);
+}
+
+/* Markdown sizes are rem based; scale them down to match the page (-25%) */
+.vice-root .markdown-preview .md-preview-p {
+  font-size: 0.94rem;
+}
+.vice-root .markdown-preview .md-preview-ul {
+  font-size: 0.86rem;
+}
+.vice-root .markdown-preview h1 {
+  font-size: 1.5rem;
+}
+.vice-root .markdown-preview h2 {
+  font-size: 1.24rem;
+}
+.vice-root .markdown-preview h3 {
+  font-size: 1.01rem;
 }
 
 /* Long text (markdown, comments) in a readable sans, titles stay condensed */

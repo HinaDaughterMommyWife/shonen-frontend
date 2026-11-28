@@ -171,8 +171,8 @@ export default function ViceMain({
     };
   }, [dataReady, smoothReady]);
 
-  // music fades down while the comments are on screen
-  const { setDucked } = audio;
+  // music: fades out at "Comentarios", comes back softly at the first comment
+  const { setScene } = audio;
   useGSAP(
     () => {
       if (!dataReady || !smoothReady) return;
@@ -180,11 +180,21 @@ export default function ViceMain({
         trigger: `#${Section.COMMENT}`,
         start: 'top center',
         refreshPriority: -1,
-        onEnter: () => setDucked(true),
-        onLeaveBack: () => setDucked(false),
+        onEnter: () => setScene('silent'),
+        onLeaveBack: () => setScene('normal'),
       });
+      const firstComment = document.querySelector(`#${Section.COMMENT} .cm-card`);
+      if (firstComment) {
+        ScrollTrigger.create({
+          trigger: firstComment,
+          start: 'top 75%',
+          refreshPriority: -1,
+          onEnter: () => setScene('comments'),
+          onLeaveBack: () => setScene('silent'),
+        });
+      }
     },
-    { dependencies: [dataReady, smoothReady, setDucked] },
+    { dependencies: [dataReady, smoothReady, setScene] },
   );
 
   // The heli engine maps the page with window.scrollY, so smoothing lag would offset its hits.
@@ -228,7 +238,6 @@ export default function ViceMain({
       </div>
 
       {phase === 'loading' && <ViceLoader onStart={audio.start} onDone={() => setPhase('intro')} />}
-      <div className="vice-grain pointer-events-none fixed inset-0 z-[150]" aria-hidden />
     </div>
   );
 }

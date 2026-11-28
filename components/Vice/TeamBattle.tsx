@@ -65,7 +65,7 @@ export default function TeamBattle({
       <div className="tb-head mb-6 flex items-end justify-between gap-4 font-vice uppercase">
         <div>
           <span className="block text-xs font-semibold tracking-[0.35em] text-white/50">{title}</span>
-          <span className="tb-red-pct block text-5xl font-black tabular-nums sm:text-7xl" style={{ color: TEAMS.red.main }}>
+          <span className="tb-red-pct block text-[36px]/none font-black tabular-nums sm:text-[54px]/none" style={{ color: TEAMS.red.main }}>
             50%
           </span>
           <span className="text-sm font-bold tracking-[0.2em]" style={{ color: TEAMS.red.light }}>
@@ -73,7 +73,7 @@ export default function TeamBattle({
           </span>
         </div>
         <div className="text-right">
-          <span className="tb-blue-pct block text-5xl font-black tabular-nums sm:text-7xl" style={{ color: TEAMS.blue.main }}>
+          <span className="tb-blue-pct block text-[36px]/none font-black tabular-nums sm:text-[54px]/none" style={{ color: TEAMS.blue.main }}>
             50%
           </span>
           <span className="text-sm font-bold tracking-[0.2em]" style={{ color: TEAMS.blue.light }}>
@@ -89,7 +89,7 @@ export default function TeamBattle({
           style={{ width: '50%', background: TEAMS.red.gradient }}
         />
         <div className="tb-vs-pos absolute top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ left: '50%' }}>
-          <span className="tb-vs block font-vice-script text-5xl text-white drop-shadow-[0_0_14px_rgba(0,0,0,0.7)] sm:text-7xl">
+          <span className="tb-vs block font-vice-script text-[36px]/none text-white drop-shadow-[0_0_14px_rgba(0,0,0,0.7)] sm:text-[54px]/none">
             vs
           </span>
         </div>
